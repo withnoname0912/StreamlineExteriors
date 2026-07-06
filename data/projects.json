@@ -197,7 +197,7 @@
   },
   {
     "id": "copper-crown-mould",
-    "title": "Copper Crown Mould Installation",
+    "title": "Crown mould profile ",
     "location": "Vernon, BC",
     "city": "vernon",
     "category": "gutters",
@@ -211,14 +211,14 @@
   },
   {
     "id": "copper-euro-tudor",
-    "title": "Euro half round ",
+    "title": "Copper Euro Round — Tudor Estate",
     "location": "Kelowna, BC",
     "city": "kelowna",
     "category": "gutters",
     "image": "/images/projects/gutters-copper-euro-tudor.jpg",
     "imageX": 50,
     "imageY": 50,
-    "material": "Zambelli copper half round European gutters ",
+    "material": "Copper Euro Round",
     "type": "Timber-Frame Estate",
     "year": 2023,
     "featured": false
