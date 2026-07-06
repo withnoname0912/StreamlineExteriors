@@ -168,20 +168,6 @@
     "featured": false
   },
   {
-    "id": "revelstoke-cabin-gutters",
-    "title": "Revelstoke Mountain Cabin",
-    "location": "Revelstoke, BC",
-    "city": "revelstoke",
-    "category": "gutters",
-    "image": "/images/projects/real-metal-siding.jpg",
-    "imageX": 50,
-    "imageY": 50,
-    "material": "GutterGlove IceBreaker · Heated System",
-    "type": "Mountain · Ice Dam Prevention",
-    "year": 2024,
-    "featured": false
-  },
-  {
     "id": "mixed-cladding-custom",
     "title": "Mixed Cladding Custom Home",
     "location": "Vernon, BC",
