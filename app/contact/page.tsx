@@ -85,7 +85,8 @@ export default function ContactPage() {
         </div>
 
         {/* ── Right: photo + info panel ── */}
-        <div className="hidden lg:flex lg:flex-col lg:w-[42%] xl:w-[46%] sticky top-0 h-screen overflow-hidden">
+        <div className="hidden lg:flex lg:flex-col lg:w-[42%] xl:w-[46%] sticky top-0 h-screen pt-20 overflow-hidden">
+          {/* pt-20 = navbar height (h-20), so the photo sits below the header links */}
 
           {/* Photo */}
           <div className="relative overflow-hidden" style={{ flex: "0 0 48%" }}>

@@ -21,11 +21,13 @@ const LOGOS: LogoItem[] = [
 ]
 
 function LogoRow({ speed = 40, reverse = false }: { speed?: number; reverse?: boolean }) {
-  const items = [...LOGOS, ...LOGOS, ...LOGOS]
+  // 4 identical sets; the track (sized to its content via w-max) slides exactly
+  // one set (-25%), so the loop restarts on an identical frame with no jump.
+  const items = [...LOGOS, ...LOGOS, ...LOGOS, ...LOGOS]
   return (
     <div className="overflow-hidden border-b border-white/[0.04]">
       <div
-        className="flex items-center flex-nowrap"
+        className="flex w-max items-center flex-nowrap"
         style={{
           animation: `${reverse ? "suppliers-rev" : "suppliers-fwd"} ${speed}s linear infinite`,
           willChange: "transform",
@@ -65,8 +67,8 @@ export default function Suppliers() {
   return (
     <section ref={sectionRef} className="relative bg-black overflow-hidden border-t border-white/[0.04]">
       <style>{`
-        @keyframes suppliers-fwd { from { transform: translateX(0); } to { transform: translateX(-33.333%); } }
-        @keyframes suppliers-rev { from { transform: translateX(-33.333%); } to { transform: translateX(0); } }
+        @keyframes suppliers-fwd { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-25%, 0, 0); } }
+        @keyframes suppliers-rev { from { transform: translate3d(-25%, 0, 0); } to { transform: translate3d(0, 0, 0); } }
       `}</style>
 
       {/* ── Section header ── */}
@@ -115,8 +117,8 @@ export default function Suppliers() {
         transition={{ delay: 0.28, duration: 0.7, ease: EASE }}
         className="border-t border-white/[0.04]"
       >
-        <LogoRow speed={18} />
-        <LogoRow speed={24} reverse />
+        <LogoRow speed={65} />
+        <LogoRow speed={85} reverse />
       </motion.div>
 
       {/* ── Bottom strip ── */}

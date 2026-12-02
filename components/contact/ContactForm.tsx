@@ -61,10 +61,13 @@ export default function ContactForm() {
     setSubmitting(true)
     setError("")
     try {
-      const res = await fetch("https://formspree.io/f/mlgygrre", {
+      const res = await fetch("https://formspree.io/f/xzernrra", {
         method: "POST",
         headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          ...form,
+          _subject: `New website inquiry from ${form.name}`,
+        }),
       })
       const data = await res.json()
       if (!res.ok) {
