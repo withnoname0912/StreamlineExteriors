@@ -2,11 +2,19 @@ import type { Metadata } from "next"
 import Services from "@/components/services/Services"
 import SuppliersGrid from "@/components/suppliers/SuppliersGrid"
 import Link from "next/link"
+import { OG_IMAGES } from "@/lib/seo"
 
 export const metadata: Metadata = {
   title: "Exterior Services — Siding, Gutters, Renovation | Streamline Exteriors",
   description: "Residential siding, commercial facades, multifamily envelopes, seamless gutters, and full exterior renovations across BC and Alberta since 1994.",
   alternates: { canonical: "https://www.streamlineexteriors.ca/services" },
+  openGraph: {
+    images: OG_IMAGES,
+    title: "Exterior Services — Siding, Gutters, Renovation | Streamline Exteriors",
+    description: "Residential siding, commercial facades, seamless gutters, and full exterior renovations across BC and Alberta since 1994.",
+    type: "website",
+    url: "https://www.streamlineexteriors.ca/services",
+  },
 }
 
 export default function ServicesPage() {
@@ -80,7 +88,7 @@ export default function ServicesPage() {
             </Link>
             <Link
               href="/projects"
-              className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+              className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
             >
               View Our Work
             </Link>

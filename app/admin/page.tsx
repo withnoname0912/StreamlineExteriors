@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element -- previews are local photos that are not published yet */
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
@@ -101,7 +102,7 @@ function LoginScreen({ onLogin }: { onLogin: () => void }) {
     <div className="min-h-screen bg-[#0a0a0a] flex items-center justify-center px-4">
       <div className="w-full max-w-[400px]">
         <div className="mb-10">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.4em] text-[#14008B] mb-3">
+          <p className="text-[10px] font-semibold uppercase tracking-[0.4em] text-white/60 mb-3">
             Streamline Exteriors
           </p>
           <h1 className="text-white font-display font-black uppercase text-4xl leading-none tracking-tight">
@@ -332,13 +333,13 @@ function ProjectForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       }
-    )
+    ).catch(() => null)
     setSaving(false)
-    if (res.ok) {
+    if (res?.ok) {
       onSave(payload)
     } else {
-      const body = await res.json().catch(() => ({}))
-      setError(body.error || "Save failed. Try again.")
+      const body = await res?.json().catch(() => null)
+      setError(body?.error || "Save failed. Try again.")
     }
   }
 
@@ -627,6 +628,7 @@ export default function AdminPage() {
   const [tab, setTab] = useState<"projects" | "notifications">("projects")
   const [projects, setProjects] = useState<GalleryProject[]>([])
   const [loading, setLoading] = useState(false)
+  const [deleteError, setDeleteError] = useState("")
   const [filter, setFilter] = useState<FilterValue>("all")
   const [formMode, setFormMode] = useState<"closed" | "add" | "edit">("closed")
   const [editingProject, setEditingProject] = useState<GalleryProject | null>(null)
@@ -670,10 +672,15 @@ export default function AdminPage() {
   }
 
   async function handleDelete(id: string) {
-    setProjects((prev) => prev.filter((p) => p.id !== id))
-    fetch(`/api/admin/projects/${id}`, {
-      method: "DELETE",
-    })
+    setDeleteError("")
+    const res = await fetch(`/api/admin/projects/${id}`, { method: "DELETE" }).catch(() => null)
+    if (res?.ok) {
+      setProjects((prev) => prev.filter((p) => p.id !== id))
+      return
+    }
+    if (res?.status === 401) return handleSignedOut()
+    const body = await res?.json().catch(() => null)
+    setDeleteError(body?.error || "Could not delete the project. Try again.")
   }
 
   function handleFormSave(saved: GalleryProject) {
@@ -702,7 +709,7 @@ export default function AdminPage() {
       <header className="sticky top-0 z-50 border-b border-white/[0.06] bg-[#0a0a0a]/95 backdrop-blur-sm">
         <div className="px-6 sm:px-10 lg:px-16 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-4">
-            <span className="text-[9px] font-semibold uppercase tracking-[0.4em] text-[#14008B]">
+            <span className="text-[9px] font-semibold uppercase tracking-[0.4em] text-white/60">
               Streamline Exteriors
             </span>
             <span className="text-white/20 text-[10px] hidden sm:inline">
@@ -750,6 +757,9 @@ export default function AdminPage() {
           ))}
         </nav>
 
+        {tab === "projects" && deleteError && (
+          <p role="alert" className="text-red-400 text-[12px] mt-6">{deleteError}</p>
+        )}
         {tab === "projects" && <div className="flex flex-wrap gap-2 mt-6">
           <button
             onClick={() => setFilter("all")}

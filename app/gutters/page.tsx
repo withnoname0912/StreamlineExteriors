@@ -1,3 +1,5 @@
+import { OG_IMAGES } from "@/lib/seo"
+import Image from "next/image"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { SERVICES, BUSINESS } from "@/lib/site-content"
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
   keywords: service.seo.keywords,
   alternates: { canonical: "https://www.streamlineexteriors.ca/gutters" },
   openGraph: {
+    images: OG_IMAGES,
     title: service.seo.title,
     description: service.seo.description,
     type: "website",
@@ -109,13 +112,14 @@ export default function GuttersPage() {
 
       {/* ── Hero ── */}
       <section className="relative pt-40 pb-24 border-b border-white/[0.05] overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "url('/images/projects/gutters-euro-chalet-snow.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center 35%",
-          }}
+        <Image
+          src="/images/projects/gutters-euro-chalet-snow.jpg"
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: "center 35%" }}
         />
         <div className="absolute inset-0 bg-black/72" />
         <div
@@ -188,7 +192,7 @@ export default function GuttersPage() {
             </Link>
             <a
               href={BUSINESS.phone.primaryHref}
-              className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+              className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
             >
               {BUSINESS.phone.primary}
             </a>
@@ -212,12 +216,12 @@ export default function GuttersPage() {
               <div className="flex items-center gap-3 mb-5">
                 <span className="font-mono text-[9px] tracking-[0.28em] text-white">01</span>
                 <div className="h-px flex-1 bg-white/[0.06]" />
-                <span className="text-[9px] font-semibold uppercase tracking-[0.32em] text-[#14008B] opacity-60">Core System</span>
+                <span className="text-[9px] font-semibold uppercase tracking-[0.32em] text-white/60">Core System</span>
               </div>
               <h3 className="font-display font-bold text-white uppercase text-[18px] tracking-[0.05em] mb-1.5">
                 {GUTTER_SYSTEMS[0].name}
               </h3>
-              <p className="text-[#14008B] text-[9px] font-semibold uppercase tracking-[0.32em] mb-5 opacity-70">
+              <p className="text-white/60 text-[9px] font-semibold uppercase tracking-[0.32em] mb-5">
                 {GUTTER_SYSTEMS[0].sub}
               </p>
               <p className="text-white text-[13px] font-light leading-relaxed tracking-wide max-w-[660px]">
@@ -235,7 +239,7 @@ export default function GuttersPage() {
                 <h3 className="font-display font-bold text-white uppercase text-[14px] tracking-[0.06em] mb-1.5">
                   {gs.name}
                 </h3>
-                <p className="text-[#14008B] text-[9px] font-semibold uppercase tracking-[0.32em] mb-4 opacity-70">
+                <p className="text-white/60 text-[9px] font-semibold uppercase tracking-[0.32em] mb-4">
                   {gs.sub}
                 </p>
                 <p className="text-white text-[12.5px] font-light leading-relaxed tracking-wide">
@@ -319,7 +323,7 @@ export default function GuttersPage() {
               </Link>
               <a
                 href={BUSINESS.phone.primaryHref}
-                className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+                className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
               >
                 {BUSINESS.phone.primary}
               </a>
@@ -374,7 +378,7 @@ export default function GuttersPage() {
             </Link>
             <div className="pt-2 border-t border-white/[0.06]">
               <p className="text-white text-[10px] uppercase tracking-[0.3em] mb-2">Or call directly</p>
-              <a href={BUSINESS.phone.primaryHref} className="text-white text-[13px] tracking-wide hover:text-white transition-colors duration-300">
+              <a href={BUSINESS.phone.primaryHref} className="text-white text-[13px] tracking-wide transition-colors duration-300">
                 {BUSINESS.phone.primary}
               </a>
             </div>

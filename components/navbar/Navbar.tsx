@@ -1,9 +1,11 @@
 "use client"
 
+import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence } from "framer-motion"
+import * as m from "framer-motion/m"
 import { NAV_ITEMS, type NavItem } from "./nav-data"
 import { BUSINESS } from "@/lib/site-content"
 import MobileMenu from "./MobileMenu"
@@ -34,7 +36,7 @@ const rowVariants = {
   visible: { opacity: 1, y: 0, transition: { duration: 0.35, ease: EASE } },
 }
 
-function Logo({ lightMode }: { lightMode?: boolean }) {
+function Logo() {
   const pathname = usePathname()
   const handleClick = (e: React.MouseEvent) => {
     if (pathname === "/") {
@@ -44,26 +46,25 @@ function Logo({ lightMode }: { lightMode?: boolean }) {
   }
   return (
     <Link href="/" onClick={handleClick} className="flex items-center shrink-0">
-      <img
-        src="/images/logo-cutout.png"
+      <Image
+        src="/images/logo-white.png"
+        width={640}
+        height={118}
+        sizes="240px"
+        loading="eager"
         alt="Streamline Exteriors"
         className="h-11 w-auto transition-all duration-500"
-        style={{
-          filter: lightMode
-            ? "none"
-            : "brightness(0) invert(1)",
-          opacity: lightMode ? 1 : 0.92,
-        }}
+        style={{ opacity: 0.92 }}
       />
     </Link>
   )
 }
 
-function MegaMenu({ item }: { item: NavItem }) {
+function MegaMenu({ item, onNavigate }: { item: NavItem; onNavigate: () => void }) {
   if (!item.columns) return null
 
   return (
-    <motion.div
+    <m.div
       key={item.id}
       variants={megaVariants}
       initial="hidden"
@@ -74,7 +75,7 @@ function MegaMenu({ item }: { item: NavItem }) {
     >
       <div className="max-w-[1400px] mx-auto px-8 py-12 grid grid-cols-[1fr_1fr_1fr] gap-16">
         {/* Nav columns */}
-        <motion.div
+        <m.div
           variants={colVariants}
           initial="hidden"
           animate="visible"
@@ -82,32 +83,33 @@ function MegaMenu({ item }: { item: NavItem }) {
         >
           {item.columns.map((col) => (
             <div key={col.heading}>
-              <motion.div variants={rowVariants}>
-                <p className="text-[#14008B] text-[10px] font-semibold tracking-[0.32em] uppercase mb-5">
+              <m.div variants={rowVariants}>
+                <p className="text-white/60 text-[10px] font-semibold tracking-[0.32em] uppercase mb-5">
                   {col.heading}
                 </p>
                 <div className="w-12 h-px bg-[#14008B]/40 mb-5" />
-              </motion.div>
+              </m.div>
               <ul className="space-y-[10px]">
                 {col.items.map((sub) => (
-                  <motion.li key={sub.href} variants={rowVariants}>
+                  <m.li key={sub.href} variants={rowVariants}>
                     <Link
                       href={sub.href}
-                      className="group flex items-center gap-2 text-white text-[13.5px] tracking-wide hover:text-white transition-colors duration-200"
+                      onClick={onNavigate}
+                      className="group flex items-center gap-2 text-white text-[13.5px] tracking-wide transition-colors duration-200"
                     >
                       <span className="w-0 group-hover:w-3 h-px bg-white/50 transition-all duration-300 ease-out" />
                       {sub.label}
                     </Link>
-                  </motion.li>
+                  </m.li>
                 ))}
               </ul>
             </div>
           ))}
-        </motion.div>
+        </m.div>
 
         {/* Featured panel */}
         {item.featured && (
-          <motion.div
+          <m.div
             variants={rowVariants}
             initial="hidden"
             animate="visible"
@@ -115,7 +117,7 @@ function MegaMenu({ item }: { item: NavItem }) {
             className="border-l border-white/[0.07] pl-12 flex flex-col justify-between"
           >
             <div>
-              <p className="text-[#14008B] text-[10px] font-semibold tracking-[0.32em] uppercase mb-6">
+              <p className="text-white/60 text-[10px] font-semibold tracking-[0.32em] uppercase mb-6">
                 {item.featured.eyebrow}
               </p>
               <h3 className="text-white font-black text-[32px] leading-[1.05] tracking-[-0.02em] uppercase whitespace-pre-line mb-4">
@@ -127,10 +129,11 @@ function MegaMenu({ item }: { item: NavItem }) {
             </div>
             <Link
               href={item.featured.href}
-              className="group inline-flex items-center gap-3 text-white text-[12px] font-medium tracking-[0.2em] uppercase hover:text-white transition-colors duration-200 mt-8"
+              onClick={onNavigate}
+              className="group inline-flex items-center gap-3 text-white text-[12px] font-medium tracking-[0.2em] uppercase transition-colors duration-200 mt-8"
             >
               <span>{item.featured.cta}</span>
-              <motion.span
+              <m.span
                 className="flex items-center"
                 animate={{ x: [0, 4, 0] }}
                 transition={{ repeat: Infinity, duration: 2, ease: "easeInOut", repeatDelay: 1 }}
@@ -138,15 +141,15 @@ function MegaMenu({ item }: { item: NavItem }) {
                 <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
                   <path d="M2 7H12M12 7L7 2M12 7L7 12" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
-              </motion.span>
+              </m.span>
             </Link>
-          </motion.div>
+          </m.div>
         )}
       </div>
 
       {/* Bottom accent line */}
       <div className="h-[1px] bg-gradient-to-r from-transparent via-[#14008B]/50 to-transparent" />
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -155,9 +158,11 @@ export default function Navbar() {
   const [scrolled, setScrolled] = useState(false)
   const [activeMenu, setActiveMenu] = useState<string | null>(null)
   const [mobileOpen, setMobileOpen] = useState(false)
+  const megaRef = useRef<HTMLDivElement>(null)
   const leaveTimeout = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const handleNavLinkClick = (e: React.MouseEvent, href: string) => {
+    setActiveMenu(null)
     if (href === pathname) {
       e.preventDefault()
       window.scrollTo({ top: 0, behavior: "smooth" })
@@ -203,16 +208,15 @@ export default function Navbar() {
   const activeItem = NAV_ITEMS.find((i) => i.id === activeMenu) ?? null
   const hasMega = activeItem?.columns != null
 
-  const isLightMode = false
-
   // The admin panel has its own header
   if (pathname.startsWith("/admin")) return null
 
   return (
     <>
       {/* Main navbar */}
-      <motion.header
+      <m.header
         className="fixed top-0 left-0 right-0 z-50"
+        initial={false}
         animate={{
           backgroundColor: scrolled || hasMega
             ? "rgba(0,0,0,0.92)"
@@ -225,13 +229,19 @@ export default function Navbar() {
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
         style={{ borderBottomWidth: 1, borderBottomStyle: "solid" }}
         onMouseLeave={handleNavLeave}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setActiveMenu(null)
+        }}
+        onBlur={(e) => {
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setActiveMenu(null)
+        }}
       >
         <div className="max-w-[1400px] mx-auto px-6 lg:px-8 h-20 flex items-center justify-between">
           {/* Logo */}
-          <Logo lightMode={isLightMode} />
+          <Logo />
 
           {/* Desktop nav */}
-          <nav className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Main" className="hidden lg:flex items-center gap-1">
             {NAV_ITEMS.map((item) => {
               const isActive = activeMenu === item.id
               return (
@@ -243,16 +253,25 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     onClick={(e) => handleNavLinkClick(e, item.href)}
+                    aria-expanded={item.columns ? isActive : undefined}
+                    onFocus={(e) => {
+                      if (e.currentTarget.matches(":focus-visible")) setActiveMenu(item.columns ? item.id : null)
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== "ArrowDown" || !item.columns) return
+                      e.preventDefault()
+                      megaRef.current?.querySelector("a")?.focus()
+                    }}
                     className="relative flex items-center gap-1 px-4 py-2 text-[12.5px] font-medium tracking-[0.18em] uppercase transition-colors duration-300"
                     style={{
                       color: isActive
-                        ? (isLightMode ? "rgba(0,0,0,0.9)" : "white")
-                        : (isLightMode ? "rgba(0,0,0,0.58)" : "rgba(255,255,255,0.65)"),
+                        ? "white"
+                        : "rgba(255,255,255,0.65)",
                     }}
                   >
                     {item.label}
                     {item.columns && (
-                      <motion.svg
+                      <m.svg
                         width="10"
                         height="10"
                         viewBox="0 0 10 10"
@@ -267,11 +286,11 @@ export default function Navbar() {
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
-                      </motion.svg>
+                      </m.svg>
                     )}
 
                     {/* Active underline */}
-                    <motion.span
+                    <m.span
                       className="absolute bottom-0 left-4 right-4 h-px bg-[#14008B]"
                       initial={{ scaleX: 0 }}
                       animate={{ scaleX: isActive ? 1 : 0 }}
@@ -289,14 +308,14 @@ export default function Navbar() {
             <a
               href={BUSINESS.phone.primaryHref}
               className="text-[11px] tracking-[0.15em] uppercase transition-colors duration-300"
-              style={{ color: isLightMode ? "rgba(0,0,0,0.52)" : "rgba(255,255,255,0.65)" }}
+              style={{ color: "rgba(255,255,255,0.65)" }}
             >
               {BUSINESS.phone.primary}
             </a>
             <Link
               href="/contact"
               className="relative overflow-hidden group inline-flex items-center gap-2 border border-[#14008B] px-5 py-[9px] text-[11px] font-semibold tracking-[0.22em] uppercase transition-all duration-300"
-              style={{ color: isLightMode ? "rgba(0,0,0,0.82)" : "white" }}
+              style={{ color: "white" }}
             >
               <span className="absolute inset-0 bg-[#14008B] translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
               <span className="relative group-hover:text-white transition-colors duration-300">Free Estimate</span>
@@ -313,21 +332,26 @@ export default function Navbar() {
             onClick={() => setMobileOpen(true)}
             className="lg:hidden flex flex-col gap-[5px] p-2 group"
             aria-label="Open menu"
+            aria-haspopup="dialog"
+            aria-expanded={mobileOpen}
           >
-            <motion.span
+            <m.span
               className="block w-6 h-px origin-right"
-              animate={{ backgroundColor: isLightMode ? "rgba(0,0,0,0.82)" : "rgba(255,255,255,1)" }}
+              initial={false}
+              animate={{ backgroundColor: "rgba(255,255,255,1)" }}
               whileHover={{ scaleX: 0.7 }}
               transition={{ duration: 0.3 }}
             />
-            <motion.span
+            <m.span
               className="block w-6 h-px"
-              animate={{ backgroundColor: isLightMode ? "rgba(0,0,0,0.82)" : "rgba(255,255,255,1)" }}
+              initial={false}
+              animate={{ backgroundColor: "rgba(255,255,255,1)" }}
               transition={{ duration: 0.3 }}
             />
-            <motion.span
+            <m.span
               className="block w-6 h-px origin-right"
-              animate={{ backgroundColor: isLightMode ? "rgba(0,0,0,0.38)" : "rgba(255,255,255,0.5)" }}
+              initial={false}
+              animate={{ backgroundColor: "rgba(255,255,255,0.5)" }}
               whileHover={{ scaleX: 1 }}
               transition={{ duration: 0.3 }}
             />
@@ -335,14 +359,14 @@ export default function Navbar() {
         </div>
 
         {/* Mega menu */}
-        <div onMouseEnter={handleMenuEnter} onMouseLeave={handleMenuLeave}>
+        <div ref={megaRef} onMouseEnter={handleMenuEnter} onMouseLeave={handleMenuLeave}>
           <AnimatePresence>
             {activeItem && activeItem.columns && (
-              <MegaMenu key={activeItem.id} item={activeItem} />
+              <MegaMenu key={activeItem.id} item={activeItem} onNavigate={() => setActiveMenu(null)} />
             )}
           </AnimatePresence>
         </div>
-      </motion.header>
+      </m.header>
 
       {/* Mobile menu */}
       <MobileMenu isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />

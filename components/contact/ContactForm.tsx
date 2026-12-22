@@ -92,7 +92,7 @@ export default function ContactForm() {
           className="font-display font-black text-white uppercase leading-[0.9] tracking-[-0.02em]"
           style={{ fontSize: "clamp(30px, 3.5vw, 52px)" }}
         >
-          We'll Be
+          We&apos;ll Be
           <br />
           <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.28)", color: "rgba(0,0,0,0)" }}>
             In Touch.
@@ -103,7 +103,7 @@ export default function ContactForm() {
         </p>
         <button
           onClick={() => { setSubmitted(false); setForm({ name: "", company: "", phone: "", email: "", location: "", service: "", message: "" }) }}
-          className="text-white text-[11px] uppercase tracking-[0.28em] hover:text-white transition-colors duration-200 mt-2"
+          className="text-white text-[11px] uppercase tracking-[0.28em] transition-colors duration-200 mt-2"
         >
           Send another message →
         </button>

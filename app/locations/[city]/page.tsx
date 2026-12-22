@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/seo"
 import { notFound } from "next/navigation"
 import type { Metadata } from "next"
 import Link from "next/link"
@@ -22,6 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       canonical: `https://www.streamlineexteriors.ca/locations/${city.slug}`,
     },
     openGraph: {
+      images: OG_IMAGES,
       title: city.seo.title,
       description: city.seo.description,
       type: "website",
@@ -49,14 +51,12 @@ export default async function CityPage({ params }: Props) {
 
   const citySchema = {
     "@context": "https://schema.org",
-    "@type": "HomeAndConstructionBusiness",
-    name: `Streamline Exteriors — ${city.name}`,
+    "@type": "Service",
+    name: `Exterior Contractor in ${city.name}`,
+    serviceType: "Siding, gutters and exterior renovation",
     url: `https://www.streamlineexteriors.ca/locations/${city.slug}`,
-    telephone: "+12508320610",
-    email: "sales@streamlineexteriors.ca",
     description: city.seo.description,
     areaServed: { "@type": "City", name: city.name, containedInPlace: { "@type": "AdministrativeArea", name: city.province } },
-    address: { "@type": "PostalAddress", addressLocality: city.name, addressRegion: city.provinceCode, addressCountry: "CA" },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: `Exterior Services in ${city.name}`,
@@ -65,7 +65,7 @@ export default async function CityPage({ params }: Props) {
         itemOffered: { "@type": "Service", name: s.name, description: s.summary },
       })),
     },
-    parentOrganization: { "@type": "Organization", name: "Streamline Exteriors Ltd.", url: "https://www.streamlineexteriors.ca" },
+    provider: { "@id": "https://www.streamlineexteriors.ca/#business" },
   }
 
   const breadcrumbSchema = {
@@ -98,7 +98,7 @@ export default async function CityPage({ params }: Props) {
           <div className="flex items-center gap-2 mb-10">
             <Link
               href="/locations"
-              className="text-white text-[10px] font-medium uppercase tracking-[0.34em] hover:text-white transition-colors"
+              className="text-white text-[10px] font-medium uppercase tracking-[0.34em] transition-colors"
             >
               Locations
             </Link>
@@ -154,7 +154,7 @@ export default async function CityPage({ params }: Props) {
             </Link>
             <a
               href={phone.href}
-              className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+              className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
             >
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
                 <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 10.8a19.79 19.79 0 01-3.07-8.67A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.09 7.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 14.92v2z" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -225,7 +225,7 @@ export default async function CityPage({ params }: Props) {
                   <span className="font-mono text-[9px] tracking-[0.28em] text-white">
                     0{i + 1}
                   </span>
-                  <span className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#14008B] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.3em] text-white/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     {service.tag}
                   </span>
                 </div>
@@ -238,7 +238,7 @@ export default async function CityPage({ params }: Props) {
                 <p className="text-white lg:text-white text-[12.5px] font-light leading-relaxed tracking-wide transition-colors duration-300 mb-5 lg:group-hover:text-white">
                   {service.summary}
                 </p>
-                <div className="flex items-center gap-2 text-[#14008B] text-[10px] font-semibold uppercase tracking-[0.3em]">
+                <div className="flex items-center gap-2 text-white/60 text-[10px] font-semibold uppercase tracking-[0.3em]">
                   <span className="opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                     View Service
                   </span>
@@ -273,10 +273,10 @@ export default async function CityPage({ params }: Props) {
                     className="group relative bg-black p-8 lg:p-10 hover:bg-[#030018] transition-colors duration-300 overflow-hidden"
                   >
                     <div className="flex items-start justify-between gap-4 mb-8">
-                      <span className="text-[9px] font-semibold uppercase tracking-[0.32em] text-[#14008B] opacity-60">
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.32em] text-white/60">
                         {project.category}
                       </span>
-                      <span className="font-mono text-[9px] tracking-[0.28em] text-white group-hover:text-white transition-colors duration-300">
+                      <span className="font-mono text-[9px] tracking-[0.28em] text-white transition-colors duration-300">
                         {project.year}
                       </span>
                     </div>
@@ -294,16 +294,16 @@ export default async function CityPage({ params }: Props) {
 
                     <div className="space-y-1.5 mb-8">
                       <p className="text-white text-[12px] font-light leading-snug tracking-wide flex items-start gap-2.5">
-                        <div className="w-[3px] h-[3px] rounded-full bg-[#14008B] mt-[5px] shrink-0" />
+                        <span className="w-[3px] h-[3px] rounded-full bg-[#14008B] mt-[5px] shrink-0" />
                         {project.material}
                       </p>
                       <p className="text-white/50 text-[11px] font-light leading-snug tracking-wide flex items-start gap-2.5">
-                        <div className="w-[3px] h-[3px] rounded-full bg-white/20 mt-[5px] shrink-0" />
+                        <span className="w-[3px] h-[3px] rounded-full bg-white/20 mt-[5px] shrink-0" />
                         {project.type}
                       </p>
                     </div>
 
-                    <div className="flex items-center gap-2 text-[#14008B] text-[10px] font-semibold uppercase tracking-[0.3em] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <div className="flex items-center gap-2 text-white/60 text-[10px] font-semibold uppercase tracking-[0.3em] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                       <span>View Projects</span>
                       <svg width="10" height="10" viewBox="0 0 13 13" fill="none">
                         <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -370,7 +370,7 @@ export default async function CityPage({ params }: Props) {
               <p className="text-white text-[10px] uppercase tracking-[0.3em] mb-2">Or call directly</p>
               <a
                 href={phone.href}
-                className="text-white text-[13px] tracking-wide hover:text-white transition-colors duration-300"
+                className="text-white text-[13px] tracking-wide transition-colors duration-300"
               >
                 {phone.number}
               </a>

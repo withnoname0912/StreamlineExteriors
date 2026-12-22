@@ -37,7 +37,7 @@ export default function NotFound() {
         </h1>
 
         <p className="text-white text-[15px] font-light leading-[1.72] tracking-wide max-w-[460px] mb-12">
-          The page you're looking for doesn't exist. Navigate back to our services or get in touch directly.
+          The page you&apos;re looking for doesn&apos;t exist. Navigate back to our services or get in touch directly.
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4">
@@ -55,7 +55,7 @@ export default function NotFound() {
           </Link>
           <Link
             href="/contact"
-            className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+            className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-4 text-[11px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
           >
             Contact Us
           </Link>
@@ -77,7 +77,7 @@ export default function NotFound() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-white text-[12px] font-light tracking-wide hover:text-white transition-colors duration-200"
+                className="text-white text-[12px] font-light tracking-wide transition-colors duration-200"
               >
                 {item.label}
               </Link>

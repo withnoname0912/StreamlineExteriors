@@ -28,7 +28,7 @@ export default function RelatedServices({ serviceIds }: Props) {
               >
                 <div className="flex items-start justify-between gap-4 mb-5">
                   <span className="font-mono text-[9px] tracking-[0.28em] text-white">0{i + 1}</span>
-                  <span className="text-[9px] font-semibold uppercase tracking-[0.3em] text-[#14008B] opacity-0 group-hover:opacity-100 transition-opacity duration-300">{s.tag}</span>
+                  <span className="text-[9px] font-semibold uppercase tracking-[0.3em] text-white/60 opacity-0 group-hover:opacity-100 transition-opacity duration-300">{s.tag}</span>
                 </div>
                 <h3 className="font-display font-black text-white group-hover:text-white uppercase leading-[0.9] tracking-[-0.01em] mb-3 transition-colors duration-300" style={{ fontSize: "clamp(22px, 2.8vw, 38px)" }}>
                   {s.shortName}
@@ -36,7 +36,7 @@ export default function RelatedServices({ serviceIds }: Props) {
                 <p className="text-white lg:text-white text-[12.5px] font-light leading-relaxed tracking-wide mb-5 transition-colors duration-300 lg:group-hover:text-white">
                   {s.summary}
                 </p>
-                <div className="flex items-center gap-2 text-[#14008B] text-[10px] font-semibold uppercase tracking-[0.3em] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div className="flex items-center gap-2 text-white/60 text-[10px] font-semibold uppercase tracking-[0.3em] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <span>View Service</span>
                   <svg width="10" height="10" viewBox="0 0 13 13" fill="none" aria-hidden>
                     <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />

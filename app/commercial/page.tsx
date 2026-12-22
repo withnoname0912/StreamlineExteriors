@@ -1,3 +1,5 @@
+import { OG_IMAGES } from "@/lib/seo"
+import Image from "next/image"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { SERVICES, BUSINESS, CREDENTIALS } from "@/lib/site-content"
@@ -27,6 +29,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://www.streamlineexteriors.ca/commercial" },
   openGraph: {
+    images: OG_IMAGES,
     title: "Commercial & Multifamily Exterior Contractor BC & Alberta | Streamline Exteriors",
     description:
       "Building envelope systems for commercial and multi-family developments across BC and Alberta. Step Code compliant. Strata coordination. $10M insured. Streamline Exteriors since 1994.",
@@ -124,13 +127,14 @@ export default function CommercialMultifamilyPage() {
 
       {/* ── Hero ── */}
       <section className="relative pt-40 pb-24 border-b border-white/[0.05] overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "url('/images/projects/real-multifamily.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center 35%",
-          }}
+        <Image
+          src="/images/projects/real-multifamily.jpg"
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: "center 35%" }}
         />
         <div className="absolute inset-0 bg-black/72" />
         <div
@@ -198,7 +202,7 @@ export default function CommercialMultifamilyPage() {
             </Link>
             <a
               href={BUSINESS.phone.primaryHref}
-              className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+              className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
             >
               {BUSINESS.phone.primary}
             </a>
@@ -247,12 +251,14 @@ export default function CommercialMultifamilyPage() {
       <DualVideoShowcase
         videos={[
           {
-            src: "/videos/vernon-college-housing.mp4",
+            src: "/videos/vernon-college-housing-720.mp4",
+            poster: "/videos/vernon-college-housing-poster.jpg",
             label: "Vernon College Housing",
             sublabel: "Vernon, BC",
           },
           {
-            src: "/videos/cascara-residence-drone.mp4",
+            src: "/videos/cascara-residence-drone-720.mp4",
+            poster: "/videos/cascara-residence-drone-poster.jpg",
             label: "West Urban Cascara Residence",
             sublabel: "BC Interior",
           },
@@ -345,7 +351,7 @@ export default function CommercialMultifamilyPage() {
               </Link>
               <a
                 href={BUSINESS.phone.primaryHref}
-                className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+                className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
               >
                 {BUSINESS.phone.primary}
               </a>
@@ -375,7 +381,7 @@ export default function CommercialMultifamilyPage() {
                 className="font-display font-black text-white uppercase leading-[0.9] tracking-[-0.02em] mb-5"
                 style={{ fontSize: "clamp(36px, 4.5vw, 72px)" }}
               >
-                Let's Scope
+                Let&apos;s Scope
                 <br />
                 <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.28)", color: "rgba(0,0,0,0)" }}>
                   Your Build.
@@ -400,7 +406,7 @@ export default function CommercialMultifamilyPage() {
               </Link>
               <div className="pt-2 border-t border-white/[0.06]">
                 <p className="text-white text-[10px] uppercase tracking-[0.3em] mb-2">Direct line</p>
-                <a href={BUSINESS.phone.primaryHref} className="text-white text-[13px] tracking-wide hover:text-white transition-colors duration-300">
+                <a href={BUSINESS.phone.primaryHref} className="text-white text-[13px] tracking-wide transition-colors duration-300">
                   {BUSINESS.phone.primary}
                 </a>
               </div>

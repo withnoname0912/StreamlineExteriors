@@ -1,22 +1,24 @@
 "use client"
 
+import Image from "next/image"
 import { useRef } from "react"
 import Link from "next/link"
-import { motion, useInView } from "framer-motion"
+import {  useInView } from "framer-motion"
+import * as m from "framer-motion/m"
 
 type Ease4 = [number, number, number, number]
 const EASE: Ease4 = [0.22, 1, 0.36, 1]
 
-type LogoItem = { id: string; src?: string; alt: string }
+type LogoItem = { id: string; src?: string; width?: number; height?: number; alt: string }
 
 const LOGOS: LogoItem[] = [
-  { id: "longboard",    src: "/images/logos/longboard.png",    alt: "Longboard" },
-  { id: "allura",       src: "/images/logos/allura.png",        alt: "Allura" },
-  { id: "james-hardie", src: "/images/logos/james-hardie.svg",  alt: "James Hardie" },
-  { id: "lp-smartside", src: "/images/logos/lp-smartside.svg",  alt: "LP SmartSide" },
+  { id: "longboard",    src: "/images/logos/longboard.png", width: 1024, height: 142,    alt: "Longboard" },
+  { id: "allura",       src: "/images/logos/allura.png", width: 984, height: 306,        alt: "Allura" },
+  { id: "james-hardie", src: "/images/logos/james-hardie.svg", width: 193, height: 40,  alt: "James Hardie" },
+  { id: "lp-smartside", src: "/images/logos/lp-smartside.svg", width: 320, height: 60,  alt: "LP SmartSide" },
   { id: "lux",                                                   alt: "Lux Products" },
   { id: "westform",                                              alt: "Westform" },
-  { id: "convoy",       src: "/images/logos/convoy.svg",        alt: "Convoy Supply" },
+  { id: "convoy",       src: "/images/logos/convoy.svg", width: 320, height: 60,        alt: "Convoy Supply" },
   { id: "woodtone",                                              alt: "Woodtone" },
 ]
 
@@ -36,12 +38,15 @@ function LogoRow({ speed = 40, reverse = false }: { speed?: number; reverse?: bo
         {items.map((logo, i) => (
           <div
             key={i}
+            aria-hidden={reverse || i >= LOGOS.length || undefined}
             className="flex-shrink-0 flex items-center justify-center px-14 py-7 border-r border-white/[0.04]"
           >
             {logo.src ? (
-              <img
+              <Image
                 src={logo.src}
                 alt={logo.alt}
+                width={logo.width}
+                height={logo.height}
                 className="h-7 w-auto object-contain"
                 style={{ filter: "brightness(0) invert(1)", opacity: 0.5 }}
               />
@@ -75,7 +80,7 @@ export default function Suppliers() {
       <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28 pt-24 pb-14">
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8">
           <div>
-            <motion.div
+            <m.div
               className="flex items-center gap-4 mb-5"
               initial={{ opacity: 0, x: -14 }}
               animate={headerInView ? { opacity: 1, x: 0 } : {}}
@@ -85,9 +90,9 @@ export default function Suppliers() {
               <span className="text-[10px] font-medium uppercase tracking-[0.42em] text-white">
                 Trusted Partners
               </span>
-            </motion.div>
+            </m.div>
 
-            <motion.h2
+            <m.h2
               className="font-display font-black text-white uppercase leading-[0.88] tracking-[-0.02em]"
               style={{ fontSize: "clamp(44px, 5.2vw, 84px)" }}
               initial={{ opacity: 0, y: 22 }}
@@ -95,23 +100,23 @@ export default function Suppliers() {
               transition={{ delay: 0.1, duration: 0.82, ease: EASE }}
             >
               Built With<br className="hidden sm:block" /> The Best
-            </motion.h2>
+            </m.h2>
           </div>
 
-          <motion.p
+          <m.p
             className="text-white text-[14px] font-light leading-[1.74] tracking-wide max-w-[340px] lg:text-right"
             initial={{ opacity: 0, y: 16 }}
             animate={headerInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.2, duration: 0.82, ease: EASE }}
           >
-            We don't compromise on materials. Every product we specify is chosen for performance,
+            We don&apos;t compromise on materials. Every product we specify is chosen for performance,
             longevity, and architectural integrity.
-          </motion.p>
+          </m.p>
         </div>
       </div>
 
       {/* ── Two logo rows — both left to right, offset so they feel independent ── */}
-      <motion.div
+      <m.div
         initial={{ opacity: 0 }}
         animate={headerInView ? { opacity: 1 } : {}}
         transition={{ delay: 0.28, duration: 0.7, ease: EASE }}
@@ -119,10 +124,10 @@ export default function Suppliers() {
       >
         <LogoRow speed={65} />
         <LogoRow speed={85} reverse />
-      </motion.div>
+      </m.div>
 
       {/* ── Bottom strip ── */}
-      <motion.div
+      <m.div
         className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 border-t border-white/[0.04]"
         initial={{ opacity: 0 }}
         animate={headerInView ? { opacity: 1 } : {}}
@@ -135,7 +140,7 @@ export default function Suppliers() {
 
         <Link
           href="/residential"
-          className="group inline-flex items-center gap-3 shrink-0 text-white text-[11px] font-semibold uppercase tracking-[0.28em] hover:text-white transition-colors duration-300"
+          className="group inline-flex items-center gap-3 shrink-0 text-white text-[11px] font-semibold uppercase tracking-[0.28em] transition-colors duration-300"
         >
           <span className="relative">
             View Siding Systems
@@ -147,7 +152,7 @@ export default function Suppliers() {
             <path d="M2 6H10M10 6L6 2M10 6L6 10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </Link>
-      </motion.div>
+      </m.div>
 
       <div
         className="absolute inset-0 pointer-events-none"

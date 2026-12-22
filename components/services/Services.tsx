@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react"
 import Link from "next/link"
-import { AnimatePresence, motion, useInView } from "framer-motion"
+import { AnimatePresence,  useInView } from "framer-motion"
+import * as m from "framer-motion/m"
 
 type Ease4 = [number, number, number, number]
 const EASE: Ease4 = [0.22, 1, 0.36, 1]
@@ -102,7 +103,7 @@ function ServiceRow({
 }) {
   return (
     <Link href={service.href}>
-    <motion.div
+    <m.div
       className="relative border-b border-white/[0.06] overflow-hidden cursor-pointer select-none"
       onMouseEnter={onEnter}
       onMouseLeave={onLeave}
@@ -111,7 +112,7 @@ function ServiceRow({
       transition={{ delay: 0.08 + index * 0.07, duration: 0.7, ease: EASE }}
     >
       {/* ── Background gradient ── */}
-      <motion.div
+      <m.div
         className="absolute inset-0 pointer-events-none"
         style={{ background: service.gradient }}
         animate={{ opacity: isActive ? 1 : 0 }}
@@ -119,7 +120,7 @@ function ServiceRow({
       />
 
       {/* ── Left accent bar ── */}
-      <motion.div
+      <m.div
         className="absolute left-0 inset-y-0 w-[3px] bg-[#14008B] origin-top"
         animate={{ scaleY: isActive ? 1 : 0 }}
         transition={{ duration: 0.38, ease: EASE }}
@@ -136,7 +137,7 @@ function ServiceRow({
 
           {/* Service name */}
           <div className="flex-1 min-w-0">
-            <motion.h3
+            <m.h3
               className="font-display font-black uppercase leading-[0.88] tracking-[-0.015em]"
               style={{
                 fontSize: "clamp(32px, 4.5vw, 78px)",
@@ -149,13 +150,13 @@ function ServiceRow({
               }}
             >
               {service.name}
-            </motion.h3>
+            </m.h3>
           </div>
 
           {/* Right: tag + arrow */}
           <div className="flex items-center gap-5 shrink-0">
             {/* Location tag — desktop only */}
-            <motion.span
+            <m.span
               className="text-[10px] font-medium uppercase tracking-[0.34em] text-white hidden lg:block"
               animate={{
                 opacity: isActive ? 1 : 0,
@@ -164,10 +165,10 @@ function ServiceRow({
               transition={{ duration: 0.32, ease: EASE }}
             >
               {service.tag}
-            </motion.span>
+            </m.span>
 
             {/* Arrow indicator */}
-            <motion.div
+            <m.div
               className="w-10 h-10 shrink-0 flex items-center justify-center border border-white/10"
               animate={{
                 borderColor: isActive
@@ -179,7 +180,7 @@ function ServiceRow({
               }}
               transition={{ duration: 0.3 }}
             >
-              <motion.svg
+              <m.svg
                 width="14"
                 height="14"
                 viewBox="0 0 14 14"
@@ -195,15 +196,15 @@ function ServiceRow({
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
-              </motion.svg>
-            </motion.div>
+              </m.svg>
+            </m.div>
           </div>
         </div>
 
         {/* ── Expanded description ── */}
         <AnimatePresence>
           {isActive && (
-            <motion.div
+            <m.div
               key="expanded"
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
@@ -211,7 +212,7 @@ function ServiceRow({
               transition={{ duration: 0.42, ease: EASE }}
               className="overflow-hidden"
             >
-              <motion.p
+              <m.p
                 className="text-white text-[14.5px] sm:text-[15px] font-light leading-[1.72] tracking-wide max-w-[500px] pb-10 pt-1"
                 initial={{ y: 12, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
@@ -219,12 +220,12 @@ function ServiceRow({
                 transition={{ delay: 0.06, duration: 0.36, ease: EASE }}
               >
                 {service.description}
-              </motion.p>
-            </motion.div>
+              </m.p>
+            </m.div>
           )}
         </AnimatePresence>
       </div>
-    </motion.div>
+    </m.div>
     </Link>
   )
 }
@@ -252,7 +253,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
       >
         <div className="flex items-end justify-between">
           <div>
-            <motion.div
+            <m.div
               className="flex items-center gap-4 mb-5"
               initial={{ opacity: 0, x: -14 }}
               animate={headerInView ? { opacity: 1, x: 0 } : {}}
@@ -262,9 +263,9 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
               <span className="text-[10px] font-medium uppercase tracking-[0.42em] text-white">
                 What We Build
               </span>
-            </motion.div>
+            </m.div>
 
-            <motion.h2
+            <m.h2
               className="font-display font-black text-white uppercase leading-[0.88] tracking-[-0.02em]"
               style={{ fontSize: "clamp(46px, 5.5vw, 86px)" }}
               initial={{ opacity: 0, y: 22 }}
@@ -272,10 +273,10 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
               transition={{ delay: 0.1, duration: 0.8, ease: EASE }}
             >
               Our Services
-            </motion.h2>
+            </m.h2>
           </div>
 
-          <motion.span
+          <m.span
             className="font-display font-black text-white leading-none tracking-[-0.04em] select-none hidden lg:block"
             style={{ fontSize: "clamp(100px, 13vw, 190px)", opacity: 0.05 }}
             initial={{ opacity: 0 }}
@@ -284,7 +285,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
             aria-hidden
           >
             04
-          </motion.span>
+          </m.span>
         </div>
       </div>
 
@@ -316,7 +317,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
         <div className="hidden xl:block xl:w-[40%] shrink-0 relative border-l border-white/[0.05]">
           <div className="sticky top-20" style={{ height: "calc(100vh - 80px)" }}>
             <AnimatePresence mode="wait">
-              <motion.div
+              <m.div
                 key={activeService.id}
                 className="absolute inset-0 overflow-hidden"
                 initial={{ opacity: 0 }}
@@ -324,7 +325,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.55, ease: EASE }}
               >
-                <motion.img
+                <m.img
                   src={activeService.photo}
                   alt={activeService.name}
                   className="absolute inset-0 w-full h-full object-cover"
@@ -341,7 +342,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
                 {/* Service label overlay */}
                 <AnimatePresence>
                   {hoveredId && (
-                    <motion.div
+                    <m.div
                       className="absolute bottom-10 left-10 right-10"
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -350,7 +351,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
                     >
                       <div className="flex items-center gap-3 mb-3">
                         <div className="h-px w-5 bg-[#14008B]" />
-                        <span className="text-[9px] font-semibold uppercase tracking-[0.4em] text-[#14008B]/80">
+                        <span className="text-[9px] font-semibold uppercase tracking-[0.4em] text-white/60">
                           {activeService.tag}
                         </span>
                       </div>
@@ -358,10 +359,10 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
                         style={{ fontSize: "clamp(28px, 3vw, 48px)" }}>
                         {activeService.name}
                       </p>
-                    </motion.div>
+                    </m.div>
                   )}
                 </AnimatePresence>
-              </motion.div>
+              </m.div>
             </AnimatePresence>
 
             {/* Default idle state overlay */}
@@ -381,7 +382,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
       </div>
 
       {/* ── Bottom CTA strip ───────────────────────────────────────────────── */}
-      <motion.div
+      <m.div
         className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28 py-16 flex items-center justify-between gap-8"
         initial={{ opacity: 0 }}
         animate={listInView ? { opacity: 1 } : {}}
@@ -393,7 +394,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
 
         <Link
           href="/contact"
-          className="group inline-flex items-center gap-3 text-white text-[11px] font-semibold uppercase tracking-[0.28em] hover:text-white transition-colors duration-300"
+          className="group inline-flex items-center gap-3 text-white text-[11px] font-semibold uppercase tracking-[0.28em] transition-colors duration-300"
         >
           <span className="relative">
             Free Estimate
@@ -415,7 +416,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
             />
           </svg>
         </Link>
-      </motion.div>
+      </m.div>
     </section>
   )
 }

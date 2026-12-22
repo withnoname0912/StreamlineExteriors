@@ -2,7 +2,7 @@ import type { Metadata } from "next"
 import { Bebas_Neue, Inter } from "next/font/google"
 import Script from "next/script"
 import "./globals.css"
-import { cn } from "@/lib/utils"
+import { OG_IMAGES } from "@/lib/seo"
 import Navbar from "@/components/navbar/Navbar"
 import Footer from "@/components/footer/Footer"
 import Providers from "@/components/Providers"
@@ -18,10 +18,7 @@ const bebasNeue = Bebas_Neue({
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.streamlineexteriors.ca"),
-  title: {
-    default: "Streamline Exteriors | Premium Exterior Systems — BC & Alberta",
-    template: "%s | Streamline Exteriors",
-  },
+  title: "Streamline Exteriors | Premium Exterior Systems — BC & Alberta",
   description:
     "Premium residential and commercial exterior solutions across BC and Alberta since 1994. Siding, gutters, windows, and renovation. Serving Kelowna, Vernon, Salmon Arm, Revelstoke, and Calgary.",
   keywords: [
@@ -47,20 +44,10 @@ export const metadata: Metadata = {
     title: "Streamline Exteriors | Premium Exterior Systems — BC & Alberta",
     description:
       "Premium exterior systems for residential and commercial projects across BC and Alberta. Family owned since 1994.",
-    images: [
-      {
-        url: "/og-image.jpg",
-        width: 1200,
-        height: 630,
-        alt: "Streamline Exteriors — Premium Exterior Systems",
-      },
-    ],
+    images: OG_IMAGES,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Streamline Exteriors | Premium Exterior Systems — BC & Alberta",
-    description:
-      "Premium exterior systems for residential and commercial projects across BC and Alberta. Family owned since 1994.",
     images: ["/og-image.jpg"],
   },
   robots: {
@@ -74,9 +61,6 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "https://www.streamlineexteriors.ca",
-  },
   other: {
     "format-detection": "telephone=no",
   },
@@ -85,6 +69,7 @@ export const metadata: Metadata = {
 const LOCAL_BUSINESS_SCHEMA = {
   "@context": "https://schema.org",
   "@type": "HomeAndConstructionBusiness",
+  "@id": "https://www.streamlineexteriors.ca/#business",
   name: "Streamline Exteriors Ltd.",
   url: "https://www.streamlineexteriors.ca",
   logo: "https://www.streamlineexteriors.ca/logo.png",
@@ -114,6 +99,16 @@ const LOCAL_BUSINESS_SCHEMA = {
     areaServed: ["BC", "AB"],
     availableLanguage: "English",
   },
+  hasOfferCatalog: {
+    "@type": "OfferCatalog",
+    name: "Exterior Construction Services",
+    itemListElement: [
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Residential Siding & Cladding", url: "https://www.streamlineexteriors.ca/residential" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Commercial & Multifamily Building Envelopes", url: "https://www.streamlineexteriors.ca/commercial" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Gutter Installation & Guards", url: "https://www.streamlineexteriors.ca/gutters" } },
+      { "@type": "Offer", itemOffered: { "@type": "Service", name: "Exterior Renovation", url: "https://www.streamlineexteriors.ca/renovation" } },
+    ],
+  },
   sameAs: [
     "https://www.facebook.com/streamlineexteriorscanada/",
     "https://www.instagram.com/streamline.exteriors/",
@@ -129,17 +124,16 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={cn(
-        "h-full antialiased bg-black",
-        inter.variable,
-        bebasNeue.variable,
-        "font-sans",
-      )}
+      className={`h-full antialiased bg-black ${inter.variable} ${bebasNeue.variable} font-sans`}
     >
       <head>
         <meta name="theme-color" content="#000000" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <noscript>
+          {/* Sections fade in with JavaScript; without it, show everything */}
+          <style>{`[style*="opacity:0"]{opacity:1!important;transform:none!important}`}</style>
+        </noscript>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(LOCAL_BUSINESS_SCHEMA) }}

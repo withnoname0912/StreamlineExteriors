@@ -44,15 +44,6 @@ export const CREDENTIALS = [
   "$10M Liability Insurance",
 ] as const
 
-// ─── Stats ────────────────────────────────────────────────────────────────────
-
-export const HOMEPAGE_STATS = [
-  { value: "1M+", label: "Feet of Gutters Installed" },
-  { value: "30+", label: "Years in Business" },
-  { value: "6", label: "Service Locations" },
-  { value: "100%", label: "Warranty Backed" },
-] as const
-
 // ─── Services ─────────────────────────────────────────────────────────────────
 
 export type ServiceData = {
@@ -1162,15 +1153,4 @@ export const PROJECTS: ProjectData[] = [
     year: 2023,
     featured: false,
   },
-]
-
-// ─── Trust signals ────────────────────────────────────────────────────────────
-
-export const TRUST_SIGNALS = [
-  { label: "Family owned since 1994" },
-  { label: "Gentek certified — 1 of 200 in Canada" },
-  { label: "GutterGlove — Canada's #1 distributor" },
-  { label: "$10M liability insurance" },
-  { label: "Continuous WCB coverage since 1994" },
-  { label: "Step Code compliant installer" },
 ]

@@ -1,6 +1,8 @@
+import Image from "next/image"
 import type { Metadata } from "next"
 import { BUSINESS, CITIES } from "@/lib/site-content"
 import ContactForm from "@/components/contact/ContactForm"
+import { OG_IMAGES } from "@/lib/seo"
 import FadeIn from "@/components/ui/FadeIn"
 
 export const metadata: Metadata = {
@@ -8,6 +10,13 @@ export const metadata: Metadata = {
   description:
     "Get a free exterior estimate from Streamline Exteriors. Serving Kelowna, Vernon, Salmon Arm, Revelstoke, and Calgary. Call (250) 832-0610 or send us a message.",
   alternates: { canonical: "https://www.streamlineexteriors.ca/contact" },
+  openGraph: {
+    images: OG_IMAGES,
+    title: "Contact Streamline Exteriors | Free Exterior Estimate — BC & Alberta",
+    description: "Get a free exterior estimate from Streamline Exteriors. Serving BC and Alberta since 1994.",
+    type: "website",
+    url: "https://www.streamlineexteriors.ca/contact",
+  },
 }
 
 const OFFICES = [
@@ -90,10 +99,13 @@ export default function ContactPage() {
 
           {/* Photo */}
           <div className="relative overflow-hidden" style={{ flex: "0 0 48%" }}>
-            <img
+            <Image
               src="/images/projects/multifamily-keystone-side.jpg"
               alt="Streamline Exteriors project"
-              className="absolute inset-0 w-full h-full object-cover"
+              fill
+              preload
+              sizes="(min-width: 1024px) 48vw, 100vw"
+              className="object-cover"
               style={{ objectPosition: "center 40%" }}
             />
             <div className="absolute inset-0 bg-black/30" />

@@ -1,8 +1,10 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { useRef } from "react"
-import { motion, useInView } from "framer-motion"
+import {  useInView } from "framer-motion"
+import * as m from "framer-motion/m"
 import { BUSINESS } from "@/lib/site-content"
 
 type Ease4 = [number, number, number, number]
@@ -70,17 +72,6 @@ const SOCIALS = [
   },
 ]
 
-const SUPPLIERS = [
-  "James Hardie",
-  "LP SmartSide",
-  "Allura",
-  "Longboard",
-  "Lux Products",
-  "Westform",
-  "Woodtone",
-  "Convoy Supply",
-]
-
 export default function Footer() {
   const footerRef = useRef<HTMLElement>(null)
   const isInView = useInView(footerRef, { once: true, margin: "-8%" })
@@ -121,17 +112,20 @@ export default function Footer() {
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-12">
 
           {/* Wordmark + contact */}
-          <motion.div
+          <m.div
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.1, duration: 0.85, ease: EASE }}
           >
             <div className="mb-6">
-              <img
-                src="/images/logo-cutout.png"
+              <Image
+                src="/images/logo-white.png"
+                width={640}
+                height={118}
+                sizes="240px"
                 alt="Streamline Exteriors"
                 className="h-10 w-auto"
-                style={{ filter: "brightness(0) invert(1)", opacity: 0.88 }}
+                style={{ opacity: 0.88 }}
               />
             </div>
 
@@ -143,30 +137,30 @@ export default function Footer() {
             <div className="space-y-2">
               <a
                 href={BUSINESS.phone.primaryHref}
-                className="flex items-center gap-3 text-white text-[12px] tracking-wide hover:text-white transition-colors duration-300 group"
+                className="flex items-center gap-3 text-white text-[12px] tracking-wide transition-colors duration-300 group"
               >
                 <span className="w-3.5 h-px bg-[#14008B]/50 group-hover:w-5 transition-all duration-300" />
                 {BUSINESS.phone.primary} · Salmon Arm
               </a>
               <a
                 href={BUSINESS.phone.vernonHref}
-                className="flex items-center gap-3 text-white text-[12px] tracking-wide hover:text-white transition-colors duration-300 group"
+                className="flex items-center gap-3 text-white text-[12px] tracking-wide transition-colors duration-300 group"
               >
                 <span className="w-3.5 h-px bg-[#14008B]/50 group-hover:w-5 transition-all duration-300" />
                 {BUSINESS.phone.vernon} · Vernon
               </a>
               <a
                 href={`mailto:${BUSINESS.email}`}
-                className="flex items-center gap-3 text-white text-[12px] tracking-wide hover:text-white transition-colors duration-300 group"
+                className="flex items-center gap-3 text-white text-[12px] tracking-wide transition-colors duration-300 group"
               >
                 <span className="w-3.5 h-px bg-[#14008B]/50 group-hover:w-5 transition-all duration-300" />
                 {BUSINESS.email}
               </a>
             </div>
-          </motion.div>
+          </m.div>
 
           {/* Center: credentials block */}
-          <motion.div
+          <m.div
             className="hidden lg:flex flex-col gap-6"
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -188,10 +182,10 @@ export default function Footer() {
                 <span className="text-white text-[11.5px] font-light tracking-wide">{line}</span>
               </div>
             ))}
-          </motion.div>
+          </m.div>
 
           {/* Right: credentials + social */}
-          <motion.div
+          <m.div
             className="flex flex-col lg:items-end gap-8"
             initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -221,7 +215,7 @@ export default function Footer() {
                   key={s.label}
                   href={s.href}
                   aria-label={s.label}
-                  className="w-9 h-9 border border-white/[0.1] flex items-center justify-center text-white hover:text-white hover:border-white/22 transition-all duration-300"
+                  className="w-9 h-9 border border-white/[0.1] flex items-center justify-center text-white hover:border-white/22 transition-all duration-300"
                 >
                   <svg width="14" height="14" viewBox={s.viewBox} fill="currentColor">
                     <path d={s.path} />
@@ -229,7 +223,7 @@ export default function Footer() {
                 </a>
               ))}
             </div>
-          </motion.div>
+          </m.div>
         </div>
       </div>
 
@@ -237,7 +231,7 @@ export default function Footer() {
       <div className="relative max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28 py-16">
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-10 lg:gap-6">
           {NAV_COLS.map((col, ci) => (
-            <motion.div
+            <m.div
               key={col.heading}
               initial={{ opacity: 0, y: 16 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -254,7 +248,7 @@ export default function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="group inline-flex text-white text-[12.5px] font-light tracking-wide hover:text-white transition-colors duration-200"
+                      className="group inline-flex text-white text-[12.5px] font-light tracking-wide transition-colors duration-200"
                     >
                       <span className="relative">
                         {link.label}
@@ -264,7 +258,7 @@ export default function Footer() {
                   </li>
                 ))}
               </ul>
-            </motion.div>
+            </m.div>
           ))}
         </div>
       </div>
@@ -272,16 +266,16 @@ export default function Footer() {
       {/* ── Copyright bar ── */}
       <div className="relative border-t border-white/[0.04]">
         <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28 py-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-          <motion.p
+          <m.p
             className="text-white text-[10px] font-light tracking-[0.18em]"
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : {}}
             transition={{ delay: 0.54, duration: 0.7, ease: EASE }}
           >
             © {BUSINESS.founded}–{new Date().getFullYear()} Streamline Exteriors Ltd. All rights reserved.
-          </motion.p>
+          </m.p>
 
-          <motion.div
+          <m.div
             className="flex items-center gap-6"
             initial={{ opacity: 0 }}
             animate={isInView ? { opacity: 1 } : {}}
@@ -291,12 +285,12 @@ export default function Footer() {
               <Link
                 key={item.label}
                 href={item.href}
-                className="text-white text-[9.5px] font-medium uppercase tracking-[0.28em] hover:text-white transition-colors duration-200"
+                className="text-white text-[9.5px] font-medium uppercase tracking-[0.28em] transition-colors duration-200"
               >
                 {item.label}
               </Link>
             ))}
-          </motion.div>
+          </m.div>
         </div>
       </div>
     </footer>

@@ -2,7 +2,8 @@
 
 import { useRef, useState } from "react"
 import Link from "next/link"
-import { AnimatePresence, motion, useInView } from "framer-motion"
+import { AnimatePresence,  useInView } from "framer-motion"
+import * as m from "framer-motion/m"
 
 type Ease4 = [number, number, number, number]
 const EASE: Ease4 = [0.22, 1, 0.36, 1]
@@ -118,7 +119,7 @@ function CityHotspot({
   onClick: () => void
 }) {
   return (
-    <motion.button
+    <m.button
       className="absolute focus:outline-none group"
       style={{ left: `${city.x}%`, top: `${city.y}%`, transform: "translate(-50%, -50%)" }}
       initial={{ opacity: 0, scale: 0.4 }}
@@ -130,7 +131,7 @@ function CityHotspot({
       aria-label={`Select ${city.name}`}
     >
       {/* Outer pulse ring */}
-      <motion.span
+      <m.span
         className="absolute rounded-full border pointer-events-none"
         style={{
           width: 44, height: 44,
@@ -144,7 +145,7 @@ function CityHotspot({
 
       {/* Secondary pulse (active only) */}
       {isActive && (
-        <motion.span
+        <m.span
           className="absolute rounded-full border border-[#14008B]/40 pointer-events-none"
           style={{ width: 60, height: 60, top: "50%", left: "50%", marginTop: -30, marginLeft: -30 }}
           animate={{ scale: [1, 1.7], opacity: [0.35, 0] }}
@@ -153,7 +154,7 @@ function CityHotspot({
       )}
 
       {/* Centre dot */}
-      <motion.span
+      <m.span
         className="relative block rounded-full z-10"
         animate={{
           width: isActive ? 11 : 7,
@@ -172,22 +173,22 @@ function CityHotspot({
           city.labelSide === "right" ? "left-4 text-left" : "right-4 text-right"
         }`}
       >
-        <motion.span
+        <m.span
           className="block text-[10.5px] font-medium uppercase tracking-[0.2em] leading-none"
           animate={{ color: isActive ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.4)" }}
           transition={{ duration: 0.22 }}
         >
           {city.name}
-        </motion.span>
-        <motion.span
+        </m.span>
+        <m.span
           className="block text-[8.5px] tracking-[0.16em] mt-[3px] leading-none text-white"
           animate={{ opacity: isActive ? 1 : 0 }}
           transition={{ duration: 0.22 }}
         >
           {city.region}
-        </motion.span>
+        </m.span>
       </span>
-    </motion.button>
+    </m.button>
   )
 }
 
@@ -260,7 +261,7 @@ function RegionMap({
   const activeCityData = CITIES.find((c) => c.id === activeCity)
 
   return (
-    <motion.div
+    <m.div
       ref={mapRef}
       className="relative w-full"
       style={{ aspectRatio: "4 / 3" }}
@@ -283,7 +284,7 @@ function RegionMap({
       {/* Active city radial glow */}
       <AnimatePresence>
         {activeCityData && (
-          <motion.div
+          <m.div
             key={activeCityData.id}
             className="absolute inset-0 pointer-events-none"
             style={{
@@ -319,7 +320,7 @@ function RegionMap({
         ))}
 
         {/* Province boundary */}
-        <motion.path
+        <m.path
           d="M 65,1 L 65,99"
           fill="none"
           stroke="rgba(255,255,255,0.055)"
@@ -344,7 +345,7 @@ function RegionMap({
           const to = CITIES.find((c) => c.id === conn.to)
           if (!from || !to) return null
           return (
-            <motion.path
+            <m.path
               key={i}
               d={`M ${from.x},${from.y} L ${to.x},${to.y}`}
               fill="none"
@@ -397,7 +398,7 @@ function RegionMap({
       {/* Corner accent — bottom right */}
       <div className="absolute bottom-0 right-0 w-6 h-px bg-[#14008B]/60 pointer-events-none" />
       <div className="absolute bottom-0 right-0 w-px h-6 bg-[#14008B]/60 pointer-events-none" />
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -426,7 +427,7 @@ export default function Locations() {
           {/* ── Left: Content ── */}
           <div className="flex flex-col">
             {/* Eyebrow */}
-            <motion.div
+            <m.div
               className="flex items-center gap-4 mb-5"
               initial={{ opacity: 0, x: -14 }}
               animate={headerInView ? { opacity: 1, x: 0 } : {}}
@@ -436,10 +437,10 @@ export default function Locations() {
               <span className="text-[10px] font-medium uppercase tracking-[0.42em] text-white">
                 Where We Work
               </span>
-            </motion.div>
+            </m.div>
 
             {/* Title */}
-            <motion.h2
+            <m.h2
               className="font-display font-black text-white uppercase leading-[0.88] tracking-[-0.02em] mb-5"
               style={{ fontSize: "clamp(46px, 5.2vw, 84px)" }}
               initial={{ opacity: 0, y: 22 }}
@@ -447,20 +448,20 @@ export default function Locations() {
               transition={{ delay: 0.1, duration: 0.82, ease: EASE }}
             >
               Western<br />Canada
-            </motion.h2>
+            </m.h2>
 
             {/* Intro */}
-            <motion.p
+            <m.p
               className="text-white text-[14.5px] font-light leading-[1.72] tracking-wide max-w-[320px] mb-12"
               initial={{ opacity: 0, y: 16 }}
               animate={headerInView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.2, duration: 0.82, ease: EASE }}
             >
               Six service areas built around the same standard — from the Okanagan Valley to Southern Alberta.
-            </motion.p>
+            </m.p>
 
             {/* Mobile city selector */}
-            <motion.div
+            <m.div
               className="flex lg:hidden gap-2 flex-wrap mb-8"
               initial={{ opacity: 0 }}
               animate={headerInView ? { opacity: 1 } : {}}
@@ -479,17 +480,17 @@ export default function Locations() {
                   {city.name}
                 </button>
               ))}
-            </motion.div>
+            </m.div>
 
             {/* City info panel */}
-            <motion.div
+            <m.div
               className="border-t border-white/[0.06] pt-8 min-h-[230px]"
               initial={{ opacity: 0 }}
               animate={headerInView ? { opacity: 1 } : {}}
               transition={{ delay: 0.32, duration: 0.8, ease: EASE }}
             >
               <AnimatePresence mode="wait">
-                <motion.div
+                <m.div
                   key={activeCity ?? "idle"}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -497,12 +498,12 @@ export default function Locations() {
                   transition={{ duration: 0.3, ease: EASE }}
                 >
                   <CityInfoPanel city={activeCityData} />
-                </motion.div>
+                </m.div>
               </AnimatePresence>
-            </motion.div>
+            </m.div>
 
             {/* Bottom CTA */}
-            <motion.div
+            <m.div
               className="mt-8 pt-7 border-t border-white/[0.06]"
               initial={{ opacity: 0 }}
               animate={headerInView ? { opacity: 1 } : {}}
@@ -510,7 +511,7 @@ export default function Locations() {
             >
               <Link
                 href="/locations"
-                className="group inline-flex items-center gap-3 text-white text-[11px] font-semibold uppercase tracking-[0.28em] hover:text-white transition-colors duration-300"
+                className="group inline-flex items-center gap-3 text-white text-[11px] font-semibold uppercase tracking-[0.28em] transition-colors duration-300"
               >
                 <span className="relative">
                   View All Locations
@@ -523,7 +524,7 @@ export default function Locations() {
                   <path d="M2 6H10M10 6L6 2M10 6L6 10" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </Link>
-            </motion.div>
+            </m.div>
           </div>
 
           {/* ── Right: Map ── */}

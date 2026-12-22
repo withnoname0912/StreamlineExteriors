@@ -1,27 +1,38 @@
 import { NextResponse } from "next/server"
-import { isAdmin } from "@/lib/admin-auth"
-import { readProjects, writeProjects, type GalleryProject } from "@/lib/projects-db"
+import { adminProjects } from "@/lib/projects-api"
+import { changeProjects, ProjectError, type GalleryProject } from "@/lib/projects-db"
 
 export const dynamic = "force-dynamic"
 
-export async function PUT(req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  const { id } = await params
-  const body: GalleryProject = await req.json()
-  const projects = await readProjects()
-  const idx = projects.findIndex((p) => p.id === id)
-  if (idx === -1) return NextResponse.json({ error: "Not found" }, { status: 404 })
-  projects[idx] = { ...body, id }
-  await writeProjects(projects)
-  return NextResponse.json(projects[idx])
+type Context = { params: Promise<{ id: string }> }
+
+function requireProject(projects: GalleryProject[], id: string) {
+  if (!projects.some((p) => p.id === id)) throw new ProjectError("This project no longer exists.", 404)
 }
 
-export async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {
-  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
-  const { id } = await params
-  const projects = await readProjects()
-  const filtered = projects.filter((p) => p.id !== id)
-  if (filtered.length === projects.length) return NextResponse.json({ error: "Not found" }, { status: 404 })
-  await writeProjects(filtered)
-  return NextResponse.json({ ok: true })
+export async function PUT(req: Request, { params }: Context) {
+  return adminProjects(async () => {
+    const { id } = await params
+    const body: GalleryProject = { ...(await req.json()), id }
+    const saved = await changeProjects(
+      "Update project via admin panel",
+      (projects) => {
+        requireProject(projects, id)
+        return projects.map((p) => (p.id === id ? body : p))
+      },
+      body,
+    )
+    return NextResponse.json(saved)
+  })
+}
+
+export async function DELETE(_req: Request, { params }: Context) {
+  return adminProjects(async () => {
+    const { id } = await params
+    await changeProjects("Delete project via admin panel", (projects) => {
+      requireProject(projects, id)
+      return projects.filter((p) => p.id !== id)
+    })
+    return NextResponse.json({ ok: true })
+  })
 }

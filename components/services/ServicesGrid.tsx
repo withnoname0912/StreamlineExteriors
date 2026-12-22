@@ -1,3 +1,4 @@
+import Image from "next/image"
 import Link from "next/link"
 
 const SERVICES = [
@@ -97,10 +98,12 @@ export default function ServicesGrid() {
               <div
                 className={`relative h-[62vw] max-h-[520px] lg:max-h-none lg:h-auto lg:w-1/2 shrink-0 overflow-hidden${photoRight ? " lg:order-2" : ""}`}
               >
-                <img
+                <Image
                   src={s.photo}
                   alt={s.label}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
+                  fill
+                  sizes="(min-width: 1024px) 50vw, 100vw"
+                  className="object-cover transition-transform duration-[1600ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04]"
                   style={{ objectPosition: s.photoPos }}
                 />
                 <div className="absolute inset-0 bg-black/20 group-hover:bg-black/08 transition-colors duration-700" />
@@ -146,7 +149,7 @@ export default function ServicesGrid() {
                   </p>
 
                   {/* CTA */}
-                  <div className="flex items-center gap-3 text-white group-hover:text-white transition-colors duration-300">
+                  <div className="flex items-center gap-3 text-white transition-colors duration-300">
                     <span className="text-[9px] font-semibold uppercase tracking-[0.38em]">
                       Learn More
                     </span>

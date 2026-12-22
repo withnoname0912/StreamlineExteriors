@@ -1,3 +1,4 @@
+import Image from "next/image"
 import FadeIn from "@/components/ui/FadeIn"
 
 type Photo = { src: string; label: string; caption?: string }
@@ -14,10 +15,12 @@ export default function PhotoShowcase({ photos }: { photos: [Photo, Photo, Photo
         >
           {/* ── Main large photo ── */}
           <div className="group relative overflow-hidden h-full">
-            <img
+            <Image
               src={main.src}
               alt={main.label}
-              className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
+              fill
+              sizes="(min-width: 1024px) 60vw, 100vw"
+              className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/28 via-transparent to-transparent" />
             <div className="absolute bottom-4 right-5">
@@ -29,10 +32,12 @@ export default function PhotoShowcase({ photos }: { photos: [Photo, Photo, Photo
           <div className="hidden lg:grid grid-rows-2 gap-px bg-white/[0.04] h-full">
             {[b, c].map((photo, i) => (
               <div key={photo.src} className="group relative overflow-hidden">
-                <img
+                <Image
                   src={photo.src}
                   alt={photo.label}
-                  className="absolute inset-0 w-full h-full object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 1px"
+                  className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/22 via-transparent to-transparent" />
                 <div className="absolute bottom-3 right-4">

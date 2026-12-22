@@ -4,41 +4,38 @@ import { useRef, useState, useEffect } from "react"
 
 type VideoItem = {
   src: string
+  poster: string
   label: string
   sublabel?: string
 }
 
-function VideoPanel({ video, index }: { video: VideoItem; index: number }) {
+function VideoPanel({ video }: { video: VideoItem }) {
   const videoRef = useRef<HTMLVideoElement>(null)
-  const panelRef = useRef<HTMLDivElement>(null)
+  const pausedByUser = useRef(false)
   const [playing, setPlaying] = useState(false)
   const [muted, setMuted] = useState(true)
-  const [started, setStarted] = useState(false)
 
+  // Plays while on screen, stops when scrolled away. Nothing downloads before that.
   useEffect(() => {
-    const el = panelRef.current
-    if (!el) return
+    const el = videoRef.current
+    if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
     const obs = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !started) {
-          setTimeout(() => {
-            videoRef.current?.play().catch(() => {})
-            setPlaying(true)
-            setStarted(true)
-          }, index * 400)
-        }
+        if (!entry.isIntersecting) el.pause()
+        else if (!pausedByUser.current) el.play().catch(() => {})
       },
       { threshold: 0.3 }
     )
     obs.observe(el)
     return () => obs.disconnect()
-  }, [started, index])
+  }, [])
 
   function togglePlay() {
     const v = videoRef.current
     if (!v) return
-    if (v.paused) { v.play(); setPlaying(true) }
-    else { v.pause(); setPlaying(false) }
+    pausedByUser.current = !v.paused
+    if (v.paused) v.play().catch(() => {})
+    else v.pause()
   }
 
   function toggleMute(e: React.MouseEvent) {
@@ -50,14 +47,18 @@ function VideoPanel({ video, index }: { video: VideoItem; index: number }) {
   }
 
   return (
-    <div ref={panelRef} className="relative overflow-hidden group cursor-pointer" style={{ aspectRatio: "16/9" }} onClick={togglePlay}>
+    <div className="relative overflow-hidden group cursor-pointer" style={{ aspectRatio: "16/9" }} onClick={togglePlay}>
       <video
         ref={videoRef}
         src={video.src}
         muted
         loop
         playsInline
-        preload="metadata"
+        preload="none"
+        poster={video.poster}
+        aria-label={video.label}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
         className="w-full h-full object-cover transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
       />
 
@@ -87,6 +88,17 @@ function VideoPanel({ video, index }: { video: VideoItem; index: number }) {
             <p className="text-white/55 text-[9px] font-medium uppercase tracking-[0.3em]">{video.sublabel}</p>
           )}
         </div>
+        <div className="flex gap-2">
+        <button
+          onClick={(e) => {
+            e.stopPropagation()
+            togglePlay()
+          }}
+          aria-label={`${playing ? "Pause" : "Play"} ${video.label}`}
+          className="border border-white/20 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-white hover:border-white/40 transition-colors duration-300 shrink-0"
+        >
+          {playing ? "Pause" : "Play"}
+        </button>
         <button
           onClick={toggleMute}
           className="flex items-center gap-1.5 border border-white/20 px-3 py-1.5 text-[9px] font-semibold uppercase tracking-[0.22em] text-white hover:border-white/40 transition-colors duration-300 shrink-0"
@@ -104,6 +116,7 @@ function VideoPanel({ video, index }: { video: VideoItem; index: number }) {
           )}
           {muted ? "Unmute" : "Mute"}
         </button>
+        </div>
       </div>
     </div>
   )
@@ -122,8 +135,8 @@ export default function DualVideoShowcase({ videos }: { videos: [VideoItem, Vide
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {videos.map((v, i) => (
-            <VideoPanel key={i} video={v} index={i} />
+          {videos.map((v) => (
+            <VideoPanel key={v.src} video={v} />
           ))}
         </div>
 

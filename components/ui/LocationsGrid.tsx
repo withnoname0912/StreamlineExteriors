@@ -38,10 +38,10 @@ export default function LocationsGrid() {
                       href={`/locations/${city.slug}`}
                       className="group flex items-center justify-between py-[9px] border-b border-white/[0.04] hover:border-white/[0.1] transition-colors duration-200"
                     >
-                      <span className="text-white text-[12.5px] font-light tracking-wide group-hover:text-white transition-colors duration-200">
+                      <span className="text-white text-[12.5px] font-light tracking-wide transition-colors duration-200">
                         {city.name}
                       </span>
-                      <svg width="8" height="8" viewBox="0 0 13 13" fill="none" aria-hidden className="text-white/20 group-hover:text-[#14008B] transition-colors duration-200 shrink-0 ml-2">
+                      <svg width="8" height="8" viewBox="0 0 13 13" fill="none" aria-hidden className="text-white/20 group-hover:text-white transition-colors duration-200 shrink-0 ml-2">
                         <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
                       </svg>
                     </Link>

@@ -1,3 +1,4 @@
+import { OG_IMAGES } from "@/lib/seo"
 import type { Metadata } from "next"
 import PhotoShowcase from "@/components/ui/PhotoShowcase"
 import Link from "next/link"
@@ -18,6 +19,7 @@ export const metadata: Metadata = {
   ],
   alternates: { canonical: "https://www.streamlineexteriors.ca/locations" },
   openGraph: {
+    images: OG_IMAGES,
     title: "Locations | Exterior Contractor BC & Alberta | Streamline Exteriors",
     description:
       "Six locations across BC and Alberta — Kelowna, Vernon, Salmon Arm, Revelstoke, Calgary. The same installation standard in every market since 1994.",
@@ -175,11 +177,11 @@ export default function LocationsPage() {
                   {city.name}
                 </h2>
 
-                <p className="text-white text-[12.5px] font-light leading-relaxed tracking-wide mb-6 group-hover:text-white transition-colors duration-300">
+                <p className="text-white text-[12.5px] font-light leading-relaxed tracking-wide mb-6 transition-colors duration-300">
                   {city.shortDescription}
                 </p>
 
-                <div className="flex items-center gap-2 text-[#14008B]/70 group-hover:text-[#14008B] text-[10px] font-semibold uppercase tracking-[0.3em] transition-colors duration-300">
+                <div className="flex items-center gap-2 text-white/60 group-hover:text-white text-[10px] font-semibold uppercase tracking-[0.3em] transition-colors duration-300">
                   <span>View Location</span>
                   <svg width="10" height="10" viewBox="0 0 13 13" fill="none" className="group-hover:translate-x-0.5 transition-transform duration-300">
                     <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -226,10 +228,10 @@ export default function LocationsPage() {
                 </div>
 
                 <div className="hidden sm:flex items-center gap-8 shrink-0">
-                  <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-white group-hover:text-white transition-colors duration-200">
+                  <span className="text-[10px] font-medium uppercase tracking-[0.3em] text-white transition-colors duration-200">
                     {city.region}
                   </span>
-                  <div className="flex items-center gap-2 text-[#14008B]/60 group-hover:text-[#14008B] transition-colors duration-200">
+                  <div className="flex items-center gap-2 text-white/60 group-hover:text-white transition-colors duration-200">
                     <span className="text-[9px] font-semibold uppercase tracking-[0.3em]">View</span>
                     <svg width="10" height="10" viewBox="0 0 13 13" fill="none" className="group-hover:translate-x-0.5 transition-transform duration-300">
                       <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
@@ -276,7 +278,7 @@ export default function LocationsPage() {
               </Link>
               <a
                 href={BUSINESS.phone.primaryHref}
-                className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+                className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
               >
                 {BUSINESS.phone.primary}
               </a>
@@ -298,10 +300,10 @@ export default function LocationsPage() {
                 </span>
               </div>
               <p className="text-white text-[14.5px] font-light leading-[1.78] tracking-wide mb-5">
-                Our six locations are not just service hubs — they're the communities where our crews live and work. That local presence means shorter mobilization times, familiarity with local suppliers and permit processes, and crews who understand the specific climate demands of your area.
+                Our six locations are not just service hubs — they&apos;re the communities where our crews live and work. That local presence means shorter mobilization times, familiarity with local suppliers and permit processes, and crews who understand the specific climate demands of your area.
               </p>
               <p className="text-white text-[13px] font-light leading-[1.78] tracking-wide">
-                Projects near our service areas are assessed individually. Contact us if you're not sure whether we cover your location — we often do.
+                Projects near our service areas are assessed individually. Contact us if you&apos;re not sure whether we cover your location — we often do.
               </p>
             </div>
             <div className="border border-white/[0.06] p-8">
@@ -311,21 +313,21 @@ export default function LocationsPage() {
               <div className="space-y-4">
                 <div>
                   <p className="text-[9px] uppercase tracking-[0.28em] text-white mb-1.5">Salmon Arm · Revelstoke · Shuswap</p>
-                  <a href={BUSINESS.phone.primaryHref} className="text-white text-[14px] font-light tracking-wide hover:text-white transition-colors duration-200">
+                  <a href={BUSINESS.phone.primaryHref} className="text-white text-[14px] font-light tracking-wide transition-colors duration-200">
                     {BUSINESS.phone.primary}
                   </a>
                 </div>
                 <div className="h-px bg-white/[0.05]" />
                 <div>
                   <p className="text-[9px] uppercase tracking-[0.28em] text-white mb-1.5">Vernon · Kelowna</p>
-                  <a href={BUSINESS.phone.vernonHref} className="text-white text-[14px] font-light tracking-wide hover:text-white transition-colors duration-200">
+                  <a href={BUSINESS.phone.vernonHref} className="text-white text-[14px] font-light tracking-wide transition-colors duration-200">
                     {BUSINESS.phone.vernon}
                   </a>
                 </div>
                 <div className="h-px bg-white/[0.05]" />
                 <div>
                   <p className="text-[9px] uppercase tracking-[0.28em] text-white mb-1.5">Calgary · Alberta</p>
-                  <a href={`mailto:${BUSINESS.email}`} className="text-white text-[13px] font-light tracking-wide hover:text-white transition-colors duration-200">
+                  <a href={`mailto:${BUSINESS.email}`} className="text-white text-[13px] font-light tracking-wide transition-colors duration-200">
                     {BUSINESS.email}
                   </a>
                 </div>
@@ -375,7 +377,7 @@ export default function LocationsPage() {
             </Link>
             <div className="pt-2 border-t border-white/[0.06]">
               <p className="text-white text-[10px] uppercase tracking-[0.3em] mb-1.5">Or call us directly</p>
-              <a href={BUSINESS.phone.primaryHref} className="text-white text-[12px] tracking-wide hover:text-white transition-colors duration-300">
+              <a href={BUSINESS.phone.primaryHref} className="text-white text-[12px] tracking-wide transition-colors duration-300">
                 {BUSINESS.phone.primary}
               </a>
             </div>

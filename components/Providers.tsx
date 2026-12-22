@@ -1,11 +1,11 @@
 "use client"
 
-import { MotionConfig } from "framer-motion"
+import { LazyMotion, MotionConfig, domAnimation } from "framer-motion"
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <MotionConfig reducedMotion="user">
-      {children}
-    </MotionConfig>
+    <LazyMotion features={domAnimation} strict>
+      <MotionConfig reducedMotion="user">{children}</MotionConfig>
+    </LazyMotion>
   )
 }

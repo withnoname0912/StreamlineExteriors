@@ -2,7 +2,8 @@
 
 import { useRef } from "react"
 import Link from "next/link"
-import { motion, useInView, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import {  useInView, useReducedMotion, useScroll, useTransform } from "framer-motion"
+import * as m from "framer-motion/m"
 import { BUSINESS } from "@/lib/site-content"
 
 type Ease4 = [number, number, number, number]
@@ -32,7 +33,7 @@ export default function CTA() {
     <section ref={sectionRef} className="relative bg-black overflow-hidden">
 
       {/* ── Background ── */}
-      <motion.div className="absolute inset-0 will-change-transform" style={{ y: bgY }}>
+      <m.div className="absolute inset-0 will-change-transform" style={{ y: bgY }}>
         <div
           className="absolute inset-[-8%]"
           style={{
@@ -54,7 +55,7 @@ export default function CTA() {
             backgroundSize: "80px 80px",
           }}
         />
-      </motion.div>
+      </m.div>
 
       <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-black to-transparent pointer-events-none" />
 
@@ -63,7 +64,7 @@ export default function CTA() {
         <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28">
           <div className="grid grid-cols-2 lg:grid-cols-4 divide-x divide-white/[0.06]">
             {STATS.map((stat, i) => (
-              <motion.div
+              <m.div
                 key={stat.label}
                 className="py-8 px-6 sm:px-8 first:pl-0 last:pr-0"
                 initial={{ opacity: 0, y: 16 }}
@@ -79,7 +80,7 @@ export default function CTA() {
                 <p className="text-white text-[10.5px] font-medium uppercase tracking-[0.28em]">
                   {stat.label}
                 </p>
-              </motion.div>
+              </m.div>
             ))}
           </div>
         </div>
@@ -91,7 +92,7 @@ export default function CTA() {
 
           {/* Left — eyebrow + headline */}
           <div className="lg:flex-1">
-            <motion.div
+            <m.div
               className="flex items-center gap-4 mb-10"
               initial={{ opacity: 0, x: -14 }}
               animate={isInView ? { opacity: 1, x: 0 } : {}}
@@ -101,13 +102,13 @@ export default function CTA() {
               <span className="text-[10px] font-medium uppercase tracking-[0.42em] text-white">
                 Start Your Project
               </span>
-            </motion.div>
+            </m.div>
 
             {/* Headline — 3 lines, middle is outline */}
-            <div>
+            <h2>
               {HEADLINE.map((line, i) => (
-                <div key={i} className="overflow-hidden">
-                  <motion.h2
+                <span key={i} className="block overflow-hidden">
+                  <m.span
                     className="font-display font-black uppercase leading-[0.9] tracking-[-0.02em] block"
                     style={{
                       fontSize: "clamp(56px, 8.5vw, 140px)",
@@ -120,15 +121,15 @@ export default function CTA() {
                     transition={{ delay: 0.24 + i * 0.1, duration: 1.0, ease: EASE }}
                   >
                     {line}
-                  </motion.h2>
-                </div>
+                  </m.span>
+                </span>
               ))}
-            </div>
+            </h2>
           </div>
 
           {/* Right — copy + buttons */}
           <div className="flex flex-col gap-8 lg:min-w-[320px] xl:min-w-[360px] lg:pb-2">
-            <motion.p
+            <m.p
               className="text-white text-[15px] font-light leading-[1.72] tracking-wide max-w-[380px]"
               initial={{ opacity: 0, y: 18 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -136,9 +137,9 @@ export default function CTA() {
             >
               Premium exterior systems for residential and commercial projects
               across BC & Alberta.
-            </motion.p>
+            </m.p>
 
-            <motion.div
+            <m.div
               className="flex flex-col gap-4"
               initial={{ opacity: 0, y: 22 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
@@ -161,7 +162,7 @@ export default function CTA() {
               {/* Secondary */}
               <Link
                 href="/projects"
-                className="group inline-flex items-center justify-between gap-4 border border-white/[0.1] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+                className="group inline-flex items-center justify-between gap-4 border border-white/[0.1] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
               >
                 <span>View Projects</span>
                 <svg
@@ -179,12 +180,12 @@ export default function CTA() {
                 </p>
                 <a
                   href={BUSINESS.phone.primaryHref}
-                  className="text-white text-[13px] tracking-wide hover:text-white transition-colors duration-300"
+                  className="text-white text-[13px] tracking-wide transition-colors duration-300"
                 >
                   {BUSINESS.phone.primary}
                 </a>
               </div>
-            </motion.div>
+            </m.div>
           </div>
 
         </div>

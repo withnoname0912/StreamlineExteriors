@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import { useState } from "react"
 import Link from "next/link"
 import FadeIn from "@/components/ui/FadeIn"
@@ -37,7 +38,7 @@ export default function RegionGrid() {
           </div>
           <Link
             href="/projects"
-            className="group flex items-center gap-4 text-white hover:text-white transition-colors duration-300 shrink-0 pb-1"
+            className="group flex items-center gap-4 text-white transition-colors duration-300 shrink-0 pb-1"
           >
             <span className="text-[11px] font-semibold uppercase tracking-[0.3em]">View All Projects</span>
             <div className="w-8 h-8 border border-white/15 group-hover:border-white/40 flex items-center justify-center transition-colors duration-300">
@@ -55,15 +56,17 @@ export default function RegionGrid() {
           {STRIP_PHOTOS.map((photo, i) => (
             <div
               key={i}
-              className="relative overflow-hidden cursor-pointer"
+              className="relative overflow-hidden"
               style={{ height: "clamp(380px, 58vh, 680px)" }}
               onMouseEnter={() => setHovered(i)}
               onMouseLeave={() => setHovered(null)}
             >
-              <img
+              <Image
                 src={photo.src}
                 alt={photo.alt}
-                className="absolute inset-0 w-full h-full object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
+                fill
+                sizes="(min-width: 640px) 33vw, 100vw"
+                className="object-cover transition-transform duration-[1200ms] ease-[cubic-bezier(0.22,1,0.36,1)]"
                 style={{ transform: hovered === i ? "scale(1.06)" : "scale(1.0)" }}
               />
 

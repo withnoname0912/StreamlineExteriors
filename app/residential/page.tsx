@@ -1,3 +1,5 @@
+import { OG_IMAGES } from "@/lib/seo"
+import Image from "next/image"
 import type { Metadata } from "next"
 import Link from "next/link"
 import { SERVICES, BUSINESS } from "@/lib/site-content"
@@ -15,6 +17,7 @@ export const metadata: Metadata = {
   keywords: service.seo.keywords,
   alternates: { canonical: "https://www.streamlineexteriors.ca/residential" },
   openGraph: {
+    images: OG_IMAGES,
     title: service.seo.title,
     description: service.seo.description,
     type: "website",
@@ -104,13 +107,14 @@ export default function ResidentialPage() {
 
       {/* ── Hero ── */}
       <section className="relative pt-40 pb-24 border-b border-white/[0.05] overflow-hidden">
-        <div
-          className="absolute inset-0"
-          style={{
-            backgroundImage: "url('/images/projects/siding-fibre-cement-9.jpg')",
-            backgroundSize: "cover",
-            backgroundPosition: "center 40%",
-          }}
+        <Image
+          src="/images/projects/siding-fibre-cement-9.jpg"
+          alt=""
+          fill
+          preload
+          sizes="100vw"
+          className="object-cover"
+          style={{ objectPosition: "center 40%" }}
         />
         <div className="absolute inset-0 bg-black/72" />
         <div
@@ -178,7 +182,7 @@ export default function ResidentialPage() {
             </Link>
             <a
               href={BUSINESS.phone.primaryHref}
-              className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+              className="inline-flex items-center gap-3 border border-white/[0.1] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
             >
               {BUSINESS.phone.primary}
             </a>
@@ -315,7 +319,7 @@ export default function ResidentialPage() {
               </Link>
               <a
                 href={BUSINESS.phone.primaryHref}
-                className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white hover:text-white hover:border-white/25 transition-all duration-300"
+                className="inline-flex items-center justify-center border border-white/[0.1] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white hover:border-white/25 transition-all duration-300"
               >
                 {BUSINESS.phone.primary}
               </a>
@@ -350,7 +354,7 @@ export default function ResidentialPage() {
               </span>
             </h2>
             <p className="text-white text-[14px] font-light leading-[1.72] tracking-wide">
-              Tell us about your project. We'll assess the scope, specify the right
+              Tell us about your project. We&apos;ll assess the scope, specify the right
               materials, and provide a fixed estimate.
             </p>
           </div>
@@ -369,7 +373,7 @@ export default function ResidentialPage() {
             </Link>
             <div className="pt-2 border-t border-white/[0.06]">
               <p className="text-white text-[10px] uppercase tracking-[0.3em] mb-2">Or call directly</p>
-              <a href={BUSINESS.phone.primaryHref} className="text-white text-[13px] tracking-wide hover:text-white transition-colors duration-300">
+              <a href={BUSINESS.phone.primaryHref} className="text-white text-[13px] tracking-wide transition-colors duration-300">
                 {BUSINESS.phone.primary}
               </a>
             </div>

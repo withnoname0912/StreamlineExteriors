@@ -1,7 +1,9 @@
 "use client"
 
+import Image from "next/image"
 import { useRef, useState } from "react"
-import { motion, useInView } from "framer-motion"
+import {  useInView } from "framer-motion"
+import * as m from "framer-motion/m"
 
 type Ease4 = [number, number, number, number]
 const EASE: Ease4 = [0.22, 1, 0.36, 1]
@@ -12,6 +14,8 @@ const SUPPLIERS = [
     num: "01",
     name: "Longboard",
     logo: "/images/logos/longboard.png",
+    width: 1024,
+    height: 142,
     category: "Aluminum Cladding",
     description:
       "Architectural aluminum cladding and rainscreen systems. Precision-engineered for demanding facades.",
@@ -21,6 +25,8 @@ const SUPPLIERS = [
     num: "02",
     name: "Allura",
     logo: "/images/logos/allura.png",
+    width: 984,
+    height: 306,
     category: "Fiber Cement Siding",
     description:
       "High-performance fiber cement siding built for the durability demands of Canadian climate.",
@@ -39,6 +45,8 @@ const SUPPLIERS = [
     num: "04",
     name: "Convoy Supply",
     logo: "/images/logos/convoy.svg",
+    width: 320,
+    height: 60,
     category: "Distribution",
     description:
       "Roofing and exterior distribution specialists supporting our BC and Alberta operations.",
@@ -48,6 +56,8 @@ const SUPPLIERS = [
     num: "05",
     name: "James Hardie",
     logo: "/images/logos/james-hardie.svg",
+    width: 193,
+    height: 40,
     category: "Fiber Cement Systems",
     description:
       "The industry benchmark for fiber cement exteriors. HardiePlank. HardiePanel. Built to last.",
@@ -57,6 +67,8 @@ const SUPPLIERS = [
     num: "06",
     name: "LP SmartSide",
     logo: "/images/logos/lp-smartside.svg",
+    width: 320,
+    height: 60,
     category: "Engineered Wood",
     description:
       "Engineered wood siding and trim with exceptional dimensional stability and long-term performance.",
@@ -81,7 +93,7 @@ function SupplierCard({
   onLeave: () => void
 }) {
   return (
-    <motion.div
+    <m.div
       className="relative bg-black overflow-hidden cursor-default"
       initial={{ opacity: 0 }}
       animate={isInView ? { opacity: 1 } : {}}
@@ -90,7 +102,7 @@ function SupplierCard({
       onMouseLeave={onLeave}
     >
       {/* Hover background glow */}
-      <motion.div
+      <m.div
         className="absolute inset-0 pointer-events-none"
         style={{
           background:
@@ -101,7 +113,7 @@ function SupplierCard({
       />
 
       {/* Left accent bar */}
-      <motion.div
+      <m.div
         className="absolute left-0 top-0 bottom-0 w-[3px] bg-[#14008B] origin-top pointer-events-none"
         animate={{ scaleY: isHovered ? 1 : 0 }}
         transition={{ duration: 0.38, ease: EASE }}
@@ -113,13 +125,13 @@ function SupplierCard({
           <span className="font-mono text-[10px] tracking-[0.28em] text-white/[0.14]">
             {supplier.num}
           </span>
-          <motion.span
-            className="text-[9px] font-semibold uppercase tracking-[0.32em] text-[#14008B] text-right"
+          <m.span
+            className="text-[9px] font-semibold uppercase tracking-[0.32em] text-white/60 text-right"
             animate={{ opacity: isHovered ? 1 : 0, x: isHovered ? 0 : 10 }}
             transition={{ duration: 0.28, ease: EASE }}
           >
             {supplier.category}
-          </motion.span>
+          </m.span>
         </div>
 
         {/* Logo */}
@@ -131,10 +143,12 @@ function SupplierCard({
           }}
         >
           {supplier.logo ? (
-            <img
+            <Image
               src={supplier.logo}
               alt={supplier.name}
-              className="max-h-full max-w-[180px] object-contain object-left"
+              width={supplier.width}
+              height={supplier.height}
+              className="max-h-full w-auto max-w-[180px] object-contain object-left"
               style={{ filter: "brightness(0) invert(1)" }}
             />
           ) : (
@@ -145,24 +159,24 @@ function SupplierCard({
         </div>
 
         {/* Animated underline */}
-        <motion.div
+        <m.div
           className="h-px bg-[#14008B]/70 origin-left"
           animate={{ scaleX: isHovered ? 1 : 0 }}
           transition={{ duration: 0.38, ease: EASE }}
         />
 
         {/* Description — reveals on hover */}
-        <motion.p
+        <m.p
           className="text-white text-[12.5px] font-light leading-relaxed tracking-wide mt-4"
           animate={{ opacity: isHovered ? 1 : 0, y: isHovered ? 0 : 8 }}
           transition={{ duration: 0.32, delay: isHovered ? 0.06 : 0, ease: EASE }}
         >
           {supplier.description}
-        </motion.p>
+        </m.p>
       </div>
 
       {/* Border */}
-      <motion.div
+      <m.div
         className="absolute inset-0 border pointer-events-none"
         animate={{
           borderColor: isHovered
@@ -171,7 +185,7 @@ function SupplierCard({
         }}
         transition={{ duration: 0.4 }}
       />
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -189,7 +203,7 @@ export default function SuppliersGrid() {
         {/* Header */}
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 mb-16">
           <div>
-            <motion.div
+            <m.div
               className="flex items-center gap-4 mb-5"
               initial={{ opacity: 0, x: -14 }}
               animate={headerInView ? { opacity: 1, x: 0 } : {}}
@@ -199,8 +213,8 @@ export default function SuppliersGrid() {
               <span className="text-[10px] font-medium uppercase tracking-[0.42em] text-white">
                 Trusted Partners
               </span>
-            </motion.div>
-            <motion.h2
+            </m.div>
+            <m.h2
               className="font-display font-black text-white uppercase leading-[0.88] tracking-[-0.02em]"
               style={{ fontSize: "clamp(44px, 5.2vw, 84px)" }}
               initial={{ opacity: 0, y: 22 }}
@@ -208,21 +222,21 @@ export default function SuppliersGrid() {
               transition={{ delay: 0.1, duration: 0.82, ease: EASE }}
             >
               Built With<br className="hidden sm:block" /> The Best
-            </motion.h2>
+            </m.h2>
           </div>
-          <motion.p
+          <m.p
             className="text-white text-[14px] font-light leading-[1.74] tracking-wide max-w-[340px] lg:text-right"
             initial={{ opacity: 0, y: 16 }}
             animate={headerInView ? { opacity: 1, y: 0 } : {}}
             transition={{ delay: 0.2, duration: 0.82, ease: EASE }}
           >
-            We don't compromise on materials. Every product we specify is chosen for performance,
+            We don&apos;t compromise on materials. Every product we specify is chosen for performance,
             longevity, and architectural integrity.
-          </motion.p>
+          </m.p>
         </div>
 
         {/* Grid */}
-        <motion.div
+        <m.div
           ref={gridRef}
           initial={{ opacity: 0 }}
           animate={headerInView ? { opacity: 1 } : {}}
@@ -247,7 +261,7 @@ export default function SuppliersGrid() {
               ))}
             </div>
           </div>
-        </motion.div>
+        </m.div>
       </div>
 
       <div
