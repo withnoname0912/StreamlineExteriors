@@ -38,6 +38,8 @@ export async function sendLeadEmail(lead: Lead): Promise<void> {
     body: JSON.stringify({
       from: process.env.LEAD_EMAIL_FROM || "Streamline Website <onboarding@resend.dev>",
       to: [BUSINESS.email],
+      // Optional hidden copy; kept in an env var because this repo is public
+      ...(process.env.LEAD_EMAIL_BCC ? { bcc: [process.env.LEAD_EMAIL_BCC.trim()] } : {}),
       reply_to: lead.email,
       subject: `New website enquiry: ${[lead.name, lead.service, lead.location].filter(Boolean).join(" - ")}`,
       text,
