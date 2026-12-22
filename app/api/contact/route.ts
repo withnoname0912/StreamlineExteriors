@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server"
-import { sendLeadEmail, sendLeadPush, type Lead } from "@/lib/lead-notifications"
+import { notifyLead, type Lead } from "@/lib/lead-notifications"
 import { BUSINESS } from "@/lib/site-content"
 
 const MAX_LENGTH: Record<keyof Lead, number> = {
@@ -43,16 +43,8 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Please enter a valid email address." }, { status: 400 })
   }
 
-  // Independent channels: one failing must not stop the other.
-  const results = await Promise.allSettled([sendLeadEmail(lead), sendLeadPush(lead)])
-  results.forEach((result, i) => {
-    if (result.status === "rejected") {
-      console.error(`Lead ${i === 0 ? "email" : "push"} failed:`, result.reason)
-    }
-  })
-
   // Only tell the customer it failed when nobody was notified.
-  if (results.every((r) => r.status === "rejected")) {
+  if (!(await notifyLead(lead))) {
     return NextResponse.json(
       { error: `Your message could not be sent. Please call us at ${BUSINESS.phone.primary}.` },
       { status: 502 },

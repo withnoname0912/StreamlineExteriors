@@ -205,6 +205,9 @@ export default function Navbar() {
 
   const isLightMode = false
 
+  // The admin panel has its own header
+  if (pathname.startsWith("/admin")) return null
+
   return (
     <>
       {/* Main navbar */}

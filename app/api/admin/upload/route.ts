@@ -1,19 +1,13 @@
 import { NextResponse } from "next/server"
+import { isAdmin } from "@/lib/admin-auth"
 import { writeFile, mkdir } from "fs/promises"
 import { join, extname } from "path"
 import { randomUUID } from "crypto"
 
 export const dynamic = "force-dynamic"
 
-const PASSWORD = process.env.ADMIN_PASSWORD
-
-function checkAuth(req: Request): boolean {
-  if (!PASSWORD) return false
-  return req.headers.get("authorization") === `Bearer ${PASSWORD}`
-}
-
 export async function POST(req: Request) {
-  if (!checkAuth(req)) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
+  if (!(await isAdmin())) return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
 
   const formData = await req.formData()
   const file = formData.get("file") as File | null

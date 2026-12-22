@@ -1,6 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useRef, useState } from "react"
+import NotificationsPanel from "@/components/admin/NotificationsPanel"
 import type { GalleryProject } from "@/lib/projects-db"
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -72,25 +73,28 @@ function slugify(str: string): string {
 
 // ─── Login Screen ─────────────────────────────────────────────────────────────
 
-function LoginScreen({ onLogin }: { onLogin: (pw: string) => void }) {
+function LoginScreen({ onLogin }: { onLogin: () => void }) {
   const [pw, setPw] = useState("")
-  const [error, setError] = useState(false)
+  const [error, setError] = useState("")
   const [loading, setLoading] = useState(false)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     setLoading(true)
-    setError(false)
-    const res = await fetch("/api/admin/projects", {
-      headers: { Authorization: `Bearer ${pw}` },
-    })
-    setLoading(false)
-    if (res.ok) {
-      sessionStorage.setItem("admin_token", pw)
-      onLogin(pw)
-    } else {
-      setError(true)
+    setError("")
+    try {
+      const res = await fetch("/api/admin/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: pw }),
+      })
+      if (res.ok) return onLogin()
+      const body = await res.json().catch(() => ({}))
+      setError(body.error || "Could not sign in. Try again.")
+    } catch {
+      setError("No connection. Try again.")
     }
+    setLoading(false)
   }
 
   return (
@@ -120,7 +124,7 @@ function LoginScreen({ onLogin }: { onLogin: (pw: string) => void }) {
             />
             {error && (
               <p className="text-red-400 text-[11px] mt-2 tracking-wide">
-                Incorrect password.
+                {error}
               </p>
             )}
           </div>
@@ -262,12 +266,10 @@ function PositionPicker({
 
 function ProjectForm({
   initial,
-  token,
   onSave,
   onCancel,
 }: {
   initial: GalleryProject | null
-  token: string
   onSave: (saved: GalleryProject) => void
   onCancel: () => void
 }) {
@@ -327,10 +329,7 @@ function ProjectForm({
       isEdit ? `/api/admin/projects/${editId}` : "/api/admin/projects",
       {
         method: isEdit ? "PUT" : "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       }
     )
@@ -624,41 +623,38 @@ function ProjectCard({
 // ─── Main Admin Panel ─────────────────────────────────────────────────────────
 
 export default function AdminPage() {
-  const [token, setToken] = useState("")
+  const [auth, setAuth] = useState<"checking" | "in" | "out">("checking")
+  const [tab, setTab] = useState<"projects" | "notifications">("projects")
   const [projects, setProjects] = useState<GalleryProject[]>([])
   const [loading, setLoading] = useState(false)
   const [filter, setFilter] = useState<FilterValue>("all")
   const [formMode, setFormMode] = useState<"closed" | "add" | "edit">("closed")
   const [editingProject, setEditingProject] = useState<GalleryProject | null>(null)
 
-  // Try to restore session on mount
-  useEffect(() => {
-    const saved = sessionStorage.getItem("admin_token")
-    if (saved) setToken(saved)
-  }, [])
-
-  const fetchProjects = useCallback(async (t: string) => {
+  const fetchProjects = useCallback(async () => {
     setLoading(true)
-    const res = await fetch("/api/admin/projects", {
-      headers: { Authorization: `Bearer ${t}` },
-    })
+    const res = await fetch("/api/admin/projects").catch(() => null)
     setLoading(false)
-    if (res.ok) setProjects(await res.json())
+    if (res?.ok) setProjects(await res.json())
+    setAuth(res?.ok ? "in" : "out")
   }, [])
 
+  // The session lives in a cookie: loading the projects tells us if it is still valid
   useEffect(() => {
-    if (token) fetchProjects(token)
-  }, [token, fetchProjects])
+    sessionStorage.removeItem("admin_token") // left over from the old login
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- loads data on mount
+    fetchProjects()
+  }, [fetchProjects])
 
-  function handleLogin(pw: string) {
-    setToken(pw)
-  }
-
-  function signOut() {
-    sessionStorage.removeItem("admin_token")
-    setToken("")
+  const handleSignedOut = useCallback(() => {
+    setAuth("out")
     setProjects([])
     setFormMode("closed")
+  }, [])
+
+  async function signOut() {
+    await fetch("/api/admin/session", { method: "DELETE" }).catch(() => null)
+    handleSignedOut()
   }
 
   function openAdd() {
@@ -677,7 +673,6 @@ export default function AdminPage() {
     setProjects((prev) => prev.filter((p) => p.id !== id))
     fetch(`/api/admin/projects/${id}`, {
       method: "DELETE",
-      headers: { Authorization: `Bearer ${token}` },
     })
   }
 
@@ -695,7 +690,8 @@ export default function AdminPage() {
     setEditingProject(null)
   }
 
-  if (!token) return <LoginScreen onLogin={handleLogin} />
+  if (auth === "checking") return <div className="min-h-screen bg-[#0a0a0a]" />
+  if (auth === "out") return <LoginScreen onLogin={fetchProjects} />
 
   const filtered =
     filter === "all" ? projects : projects.filter((p) => p.category === filter)
@@ -715,12 +711,14 @@ export default function AdminPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <button
-              onClick={openAdd}
-              className="bg-[#14008B] text-white text-[10px] font-semibold uppercase tracking-[0.24em] px-4 py-2 hover:bg-[#1a00b0] transition-colors"
-            >
-              + Add Project
-            </button>
+            {tab === "projects" && (
+              <button
+                onClick={openAdd}
+                className="bg-[#14008B] text-white text-[10px] font-semibold uppercase tracking-[0.24em] px-4 py-2 hover:bg-[#1a00b0] transition-colors"
+              >
+                + Add Project
+              </button>
+            )}
             <button
               onClick={signOut}
               className="text-[10px] font-semibold uppercase tracking-[0.24em] text-white/30 hover:text-white/60 transition-colors"
@@ -737,7 +735,22 @@ export default function AdminPage() {
           Admin Panel
         </h1>
 
-        <div className="flex flex-wrap gap-2">
+        <nav aria-label="Admin sections" className="flex gap-8">
+          {(["projects", "notifications"] as const).map((t) => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              aria-current={tab === t ? "page" : undefined}
+              className={`pb-2 text-[12px] font-semibold uppercase tracking-[0.24em] border-b-2 transition-colors ${
+                tab === t ? "border-white text-white" : "border-transparent text-white/50 hover:text-white"
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </nav>
+
+        {tab === "projects" && <div className="flex flex-wrap gap-2 mt-6">
           <button
             onClick={() => setFilter("all")}
             className={`px-4 py-1.5 text-[10px] font-semibold uppercase tracking-[0.26em] border transition-all ${
@@ -764,11 +777,13 @@ export default function AdminPage() {
               </button>
             )
           })}
-        </div>
+        </div>}
       </div>
 
+      {tab === "notifications" && <NotificationsPanel onSignedOut={handleSignedOut} />}
+
       {/* ── Project grid ── */}
-      <div className="px-6 sm:px-10 lg:px-16 py-8">
+      {tab === "projects" && <div className="px-6 sm:px-10 lg:px-16 py-8">
         {loading ? (
           <div className="flex items-center justify-center py-24">
             <span className="text-white/30 text-[12px] tracking-widest uppercase">Loading…</span>
@@ -791,13 +806,12 @@ export default function AdminPage() {
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
       {/* ── Add / Edit Form ── */}
-      {formMode !== "closed" && (
+      {tab === "projects" && formMode !== "closed" && (
         <ProjectForm
           initial={formMode === "edit" ? editingProject : null}
-          token={token}
           onSave={handleFormSave}
           onCancel={handleFormCancel}
         />
