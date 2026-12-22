@@ -1,6 +1,6 @@
 "use client"
 
-import { useState } from "react"
+import { useRef, useState } from "react"
 
 type FormState = {
   name: string
@@ -49,6 +49,7 @@ export default function ContactForm() {
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState("")
+  const honeypotRef = useRef<HTMLInputElement>(null)
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>,
@@ -61,17 +62,14 @@ export default function ContactForm() {
     setSubmitting(true)
     setError("")
     try {
-      const res = await fetch("https://formspree.io/f/xzernrra", {
+      const res = await fetch("/api/contact", {
         method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          ...form,
-          _subject: `New website inquiry from ${form.name}`,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...form, website: honeypotRef.current?.value }),
       })
       const data = await res.json()
       if (!res.ok) {
-        setError(data?.error || data?.errors?.[0]?.message || `Error ${res.status}`)
+        setError(data?.error || `Error ${res.status}`)
       } else {
         setSubmitted(true)
       }
@@ -115,6 +113,8 @@ export default function ContactForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
+      {/* Spam trap: hidden from people, filled in by bots */}
+      <input ref={honeypotRef} name="website" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div>
           <label htmlFor="name" className={LABEL_BASE}>Full Name *</label>
