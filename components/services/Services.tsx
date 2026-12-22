@@ -56,7 +56,7 @@ const SERVICES: Service[] = [
     id: "gutters",
     num: "03",
     name: "Gutters & Leaf-guards",
-    tag: "All 6 Locations",
+    tag: "All 5 Locations",
     description:
       "Complete eavestrough and drainage systems for residential and commercial projects. Featuring seamless eavestroughs in multiple profiles, stainless steel micro-mesh gutter guards, heated gutter protection systems, and architectural gutter solutions. Delivering reliable water management solutions across Western Canada since 1994.",
     cta: "Explore Gutters",

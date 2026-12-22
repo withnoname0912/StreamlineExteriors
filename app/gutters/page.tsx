@@ -133,7 +133,7 @@ export default function GuttersPage() {
           <div className="flex items-center gap-4 mb-8">
             <div className="h-px w-10 bg-[#14008B]" />
             <span className="text-[10px] font-medium uppercase tracking-[0.42em] text-white">
-              Gutter Systems · All 6 Locations
+              Gutter Systems · All 5 Locations
             </span>
           </div>
           <h1
@@ -305,7 +305,7 @@ export default function GuttersPage() {
                 
               </p>
               <p className="text-white text-[11.5px] font-light tracking-wide">
-                25-year clog-free guarantee · Seamless installation · All 6 locations
+                25-year clog-free guarantee · Seamless installation · All 5 locations
               </p>
             </div>
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">

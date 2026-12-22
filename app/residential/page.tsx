@@ -155,7 +155,7 @@ export default function ResidentialPage() {
             {[
               { v: "30+", l: "Years in the Okanagan" },
               { v: "5", l: "Cladding Systems" },
-              { v: "6", l: "BC & Alberta Locations" },
+              { v: "5", l: "BC & Alberta Locations" },
               { v: "1994", l: "Est. Salmon Arm" },
             ].map((s) => (
               <div key={s.l}>

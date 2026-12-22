@@ -8,7 +8,7 @@ import FadeIn from "@/components/ui/FadeIn"
 export const metadata: Metadata = {
   title: "Locations | Exterior Contractor BC & Alberta | Streamline Exteriors",
   description:
-    "Streamline Exteriors serves six locations across BC and Alberta: Kelowna, Vernon, Salmon Arm, Revelstoke, and Calgary. Residential and commercial exterior systems in every market.",
+    "Streamline Exteriors serves five locations across BC and Alberta: Kelowna, Vernon, Salmon Arm, Revelstoke, and Calgary. Residential and commercial exterior systems in every market.",
   keywords: [
     "exterior contractor locations BC",
     "Streamline Exteriors locations",
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     images: OG_IMAGES,
     title: "Locations | Exterior Contractor BC & Alberta | Streamline Exteriors",
     description:
-      "Six locations across BC and Alberta — Kelowna, Vernon, Salmon Arm, Revelstoke, Calgary. The same installation standard in every market since 1994.",
+      "Five locations across BC and Alberta — Kelowna, Vernon, Salmon Arm, Revelstoke, Calgary. The same installation standard in every market since 1994.",
     type: "website",
     url: "https://www.streamlineexteriors.ca/locations",
   },
@@ -246,7 +246,7 @@ export default function LocationsPage() {
       </section>
 
       <PhotoShowcase photos={[
-        { src: "/images/projects/siding-fibre-cement-9.jpg", label: "BC & Alberta", caption: "Serving 6 locations across Western Canada" },
+        { src: "/images/projects/siding-fibre-cement-9.jpg", label: "BC & Alberta", caption: "Serving 5 locations across Western Canada" },
         { src: "/images/projects/siding-fibre-cement-6.jpg", label: "Revelstoke, BC" },
         { src: "/images/projects/siding-fibre-cement-3.jpg", label: "Alberta" },
       ]} />
@@ -300,7 +300,7 @@ export default function LocationsPage() {
                 </span>
               </div>
               <p className="text-white text-[14.5px] font-light leading-[1.78] tracking-wide mb-5">
-                Our six locations are not just service hubs — they&apos;re the communities where our crews live and work. That local presence means shorter mobilization times, familiarity with local suppliers and permit processes, and crews who understand the specific climate demands of your area.
+                Our five locations are not just service hubs — they&apos;re the communities where our crews live and work. That local presence means shorter mobilization times, familiarity with local suppliers and permit processes, and crews who understand the specific climate demands of your area.
               </p>
               <p className="text-white text-[13px] font-light leading-[1.78] tracking-wide">
                 Projects near our service areas are assessed individually. Contact us if you&apos;re not sure whether we cover your location — we often do.

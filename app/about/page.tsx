@@ -205,7 +205,7 @@ export default function AboutPage() {
                 Streamline Exteriors was founded in Salmon Arm in 1994 with a simple premise: that exterior construction deserved the same precision and accountability that was expected inside a home. Thirty years later, that standard hasn&apos;t changed — though the scale of our operations has.
               </p>
               <p className="text-white text-[14px] font-light leading-[1.78] tracking-wide mb-6">
-                We began with residential siding and gutter installations across the Shuswap. As our reputation built, so did the scope of work — expanding into the Okanagan, then into commercial and multi-family developments, and eventually into Alberta. Today, we operate from six locations across BC and Alberta, with installation teams scaled to both single-home renovations and 50-unit strata complexes.
+                We began with residential siding and gutter installations across the Shuswap. As our reputation built, so did the scope of work — expanding into the Okanagan, then into commercial and multi-family developments, and eventually into Alberta. Today, we operate from five locations across BC and Alberta, with installation teams scaled to both single-home renovations and 50-unit strata complexes.
               </p>
               <p className="text-white text-[13.5px] font-light leading-[1.78] tracking-wide">
                 What hasn&apos;t changed is the ownership structure. Streamline Exteriors remains family owned and operated — which means the accountability lives with the people who built it. When you call Streamline, you reach people who care about the result. Not because of policy, but because it&apos;s their name on the work.

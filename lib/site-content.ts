@@ -126,7 +126,7 @@ export const SERVICES: ServiceData[] = [
     slug: "gutters",
     name: "Gutters",
     shortName: "Gutters",
-    tag: "All 6 Locations",
+    tag: "All 5 Locations",
     summary:
       "Continuous seamless gutter systems, Alu-Rex hangers, and GutterGlove leaf protection — including heated ice-dam prevention for mountain climates. Over one million linear feet installed since 1994.",
     description:
@@ -819,7 +819,7 @@ export const SUPPLIERS = [
     name: "Convoy Supply",
     category: "Distribution",
     description:
-      "Roofing and exterior distribution specialists supporting our BC and Alberta operations with consistent product availability across all six locations.",
+      "Roofing and exterior distribution specialists supporting our BC and Alberta operations with consistent product availability across all five locations.",
   },
   {
     id: "woodtone",

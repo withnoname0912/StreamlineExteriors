@@ -457,7 +457,7 @@ export default function Locations() {
               animate={headerInView ? { opacity: 1, y: 0 } : {}}
               transition={{ delay: 0.2, duration: 0.82, ease: EASE }}
             >
-              Six service areas built around the same standard — from the Okanagan Valley to Southern Alberta.
+              Five service areas built around the same standard — from the Okanagan Valley to Southern Alberta.
             </m.p>
 
             {/* Mobile city selector */}

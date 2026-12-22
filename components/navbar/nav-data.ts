@@ -76,7 +76,7 @@ export const NAV_ITEMS: NavItem[] = [
     featured: {
       eyebrow: "Service Area",
       heading: "Serving\nWestern Canada",
-      sub: "Local expertise in every market. Six locations across BC and Alberta.",
+      sub: "Local expertise in every market. Five locations across BC and Alberta.",
       href: "/locations",
       cta: "Find Your Location",
     },

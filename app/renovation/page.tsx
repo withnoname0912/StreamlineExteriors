@@ -136,7 +136,7 @@ export default function RenovationPage() {
             {[
               { v: "#200", l: "Gentek Premium Renovators" },
               { v: "30+", l: "Years Full Renovation" },
-              { v: "6", l: "Service Locations" },
+              { v: "5", l: "Service Locations" },
               { v: "$10M", l: "Liability Coverage" },
             ].map((s) => (
               <div key={s.l}>
