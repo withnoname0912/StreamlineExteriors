@@ -71,17 +71,16 @@ export default function Hero({ slides }: { slides: string[] }) {
       </m.div>
 
       {/* ── Overlays for readability ── */}
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/80 via-black/40 to-transparent" />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black via-black/85 to-transparent" />
-      <div className="pointer-events-none absolute inset-y-0 left-0 w-3/4 bg-gradient-to-r from-black/60 via-black/18 to-transparent" />
-      <div className="pointer-events-none absolute inset-0 bg-black/22" />
+      <div className="pointer-events-none absolute hero-edge inset-x-0 top-0 h-56 bg-gradient-to-b from-black/80 via-black/40 to-transparent" />
+      <div className="pointer-events-none absolute hero-edge inset-x-0 bottom-0 h-72 bg-gradient-to-t from-black via-black/85 to-transparent" />
+      <div className="pointer-events-none absolute inset-0 hero-veil" />
 
       {/* ── Main content ── */}
       <m.div
-        className="relative flex flex-1 flex-col justify-center px-6 pb-36 pt-44 sm:px-10 lg:px-20 xl:px-28"
+        className="hero-text relative flex flex-1 flex-col justify-center px-6 pb-36 pt-44 sm:px-10 lg:px-20 xl:px-28"
         style={{ y: contentY }}
       >
-        <div className="max-w-[920px]">
+        <div className="photo-text max-w-[920px]">
           <div className="hero-fade mb-10 flex items-center gap-4" style={{ animationDelay: "0.1s" }}>
             <div className="h-px w-10 shrink-0 bg-[#14008B]" />
             <p className="text-[10px] font-medium uppercase tracking-[0.42em] text-white/78">
@@ -103,7 +102,7 @@ export default function Hero({ slides }: { slides: string[] }) {
                 className="hero-line block"
                 style={{
                   animationDelay: "0.25s",
-                  WebkitTextStroke: "1.5px rgba(255,255,255,0.36)",
+                  WebkitTextStroke: "1.5px rgba(var(--ink),0.36)",
                   color: "rgba(0,0,0,0)",
                 }}
               >
@@ -113,7 +112,7 @@ export default function Hero({ slides }: { slides: string[] }) {
           </h1>
 
           <p
-            className="hero-fade mb-12 max-w-[400px] text-[15px] font-light leading-relaxed tracking-wide text-white/85"
+            className="hero-fade mb-12 max-w-[440px] text-[15px] font-light leading-relaxed tracking-wide text-white/85"
             style={{ animationDelay: "0.35s" }}
           >
             Premium residential and commercial exterior solutions
@@ -147,7 +146,7 @@ export default function Hero({ slides }: { slides: string[] }) {
       </m.div>
 
       {/* ── Slide dots: thin lines with a comfortable click area ── */}
-      <div className="absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center">
+      <div className="hero-dots absolute bottom-6 left-1/2 z-20 flex -translate-x-1/2 items-center">
         {slides.map((slide, i) => (
           <button
             key={slide}
@@ -160,7 +159,7 @@ export default function Hero({ slides }: { slides: string[] }) {
               className="block h-[2px] transition-all duration-400"
               style={{
                 width: i === activeIndex ? "20px" : "8px",
-                backgroundColor: i === activeIndex ? "rgba(255,255,255,0.8)" : "rgba(255,255,255,0.4)",
+                backgroundColor: i === activeIndex ? "rgba(var(--ink),0.8)" : "rgba(var(--ink),0.4)",
               }}
             />
           </button>

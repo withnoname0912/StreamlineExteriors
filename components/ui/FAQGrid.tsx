@@ -21,7 +21,7 @@ export default function FAQGrid({ items, label = "Common Questions", bordered = 
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-px bg-white/[0.05]">
             {items.map((item, i) => (
-              <div key={i} className="bg-black p-10 lg:p-12 hover:bg-[#030018] transition-colors duration-300">
+              <div key={i} className="bg-black p-10 lg:p-12 hover:bg-panel transition-colors duration-300">
                 <div className="flex items-center gap-3 mb-6">
                   <span className="font-mono text-[9px] tracking-[0.28em] text-white/40">0{i + 1}</span>
                   <div className="h-px flex-1 bg-white/[0.06]" />

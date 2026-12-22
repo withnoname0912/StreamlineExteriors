@@ -1,5 +1,58 @@
 @import "tailwindcss";
 
+/*
+ * Two versions of the site share these colours. "black" is the page and "white" is the text:
+ * the light version swaps them, so every bg-black/text-white class follows by itself.
+ * Use .on-dark for anything that stays dark in both, such as captions on photos.
+ */
+@theme {
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --color-panel: #030018;
+  --color-surface: #0a0a0a;
+}
+
+:root,
+.on-dark {
+  --ink: 255, 255, 255;
+  --paper: 0, 0, 0;
+  --quiet: 0.4;
+  --nav: 0.65;
+  --outline: 0.62;
+  --logo: 0.5;
+  --shadow: 0.8;
+  --map-ground: linear-gradient(158deg, #010010 0%, #000000 55%, #000810 100%);
+}
+
+:root[data-theme="light"] {
+  --color-black: #ffffff;
+  --color-white: #000000;
+  --color-panel: #f3f3f8;
+  --color-surface: #f5f5f8;
+  --ink: 0, 0, 0;
+  --paper: 255, 255, 255;
+  --quiet: 1;
+  --nav: 1;
+  --outline: 1;
+  --logo: 0.9;
+  --shadow: 0.16;
+  --map-ground: linear-gradient(158deg, #f3f3f8 0%, #ffffff 55%, #f3f3f8 100%);
+  color-scheme: light;
+}
+
+/* Dark areas, and brand-blue buttons while filled, keep white text in the light version */
+.on-dark,
+.cta:hover {
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --ink: 255, 255, 255;
+}
+.on-dark {
+  --color-panel: #030018;
+  --color-surface: #0a0a0a;
+  color: #ffffff;
+}
+
 @theme inline {
   --font-sans: var(--font-sans);
   --font-display: var(--font-display);
@@ -19,6 +72,74 @@
   animation: hero-fade 0.95s cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
+/* ── Light/dark helpers ── */
+:root:not([data-theme="light"]) .light-only,
+:root[data-theme="light"] .dark-only {
+  display: none;
+}
+.mono-logo {
+  filter: brightness(0) invert(1);
+}
+:root[data-theme="light"] .mono-logo {
+  filter: brightness(0);
+}
+.photo-veil {
+  background: rgba(0, 0, 0, 0.72);
+}
+.hero-veil {
+  background:
+    linear-gradient(to right, rgba(0, 0, 0, 0.6), rgba(0, 0, 0, 0.18) 37.5%, transparent 75%),
+    rgba(0, 0, 0, 0.22);
+}
+/* Light version: photos stay clear, with a soft white area only behind the text */
+:root[data-theme="light"] :is(.photo-veil, .photo-veil + div, .hero-veil, .hero-edge) {
+  display: none;
+}
+:root[data-theme="light"] .photo-text {
+  position: relative;
+  isolation: isolate;
+  width: fit-content;
+}
+:root[data-theme="light"] .photo-text::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -44px -48px -44px -16vw;
+  background: rgba(255, 255, 255, 0.88);
+  filter: blur(44px);
+  pointer-events: none;
+}
+/* The text sits low, so the photo shows above it, under a solid white header */
+:root[data-theme="light"] .hero-text {
+  justify-content: flex-end;
+  padding-top: 38svh;
+  padding-bottom: 6rem;
+}
+:root[data-theme="light"] section:has(> .photo-veil) {
+  padding-top: 19rem;
+}
+/* Slide dots lie on the photo itself: white with a thin shadow */
+:root[data-theme="light"] .hero-dots {
+  --ink: 255, 255, 255;
+  filter: drop-shadow(0 0 1px rgba(0, 0, 0, 0.8)) drop-shadow(0 0 5px rgba(0, 0, 0, 0.6));
+}
+:root[data-theme="light"] .site-header {
+  background-color: rgba(255, 255, 255, 0.96);
+}
+:root[data-theme="light"] .hero-edge {
+  display: none;
+}
+/* Light version: text is solid black, not grey */
+:root[data-theme="light"] :is(.text-white\/20, .text-white\/25, .text-white\/30, .text-white\/35, .text-white\/40, .text-white\/50, .text-white\/55, .text-white\/60, .text-white\/65, .text-white\/70, .text-white\/78, .text-white\/80, .text-white\/85):not(.on-dark *) {
+  color: var(--color-white);
+}
+:root[data-theme="light"] .font-light:not(.on-dark *) {
+  font-weight: 400;
+}
+:root[data-theme="light"] [style*="text-stroke"]:not(.on-dark *) {
+  -webkit-text-stroke-color: #000000 !important;
+}
+
 @layer base {
   * {
     box-sizing: border-box;
@@ -26,13 +147,13 @@
 
   html {
     font-family: var(--font-sans), system-ui, sans-serif;
-    background-color: #000000;
-    color: #ffffff;
+    background-color: var(--color-black);
+    color: var(--color-white);
     scroll-behavior: smooth;
     scrollbar-gutter: stable;
     /* Firefox */
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.1) #000000;
+    scrollbar-color: rgba(var(--ink), 0.2) var(--color-black);
     /* Premium type rendering */
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -41,8 +162,8 @@
   }
 
   body {
-    background-color: #000000;
-    color: #ffffff;
+    background-color: var(--color-black);
+    color: var(--color-white);
     min-height: 100dvh;
     font-synthesis: none;
   }
@@ -58,14 +179,14 @@
     width: 4px;
   }
   ::-webkit-scrollbar-track {
-    background: #000000;
+    background: var(--color-black);
   }
   ::-webkit-scrollbar-thumb {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(var(--ink), 0.15);
     border-radius: 0;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.18);
+    background: rgba(var(--ink), 0.3);
   }
 
   /* Remove default focus rings — we handle focus manually */
@@ -73,9 +194,9 @@
     outline: none;
   }
 
-  /* Focus ring for keyboard users: white, visible on black */
+  /* Focus ring for keyboard users: text colour, visible in both versions */
   :focus-visible {
-    outline: 2px solid rgba(255, 255, 255, 0.85);
+    outline: 2px solid rgba(var(--ink), 0.85);
     outline-offset: 3px;
   }
 
@@ -112,6 +233,6 @@
 @media (max-width: 1023px) {
   [style*="-webkit-text-stroke"] {
     -webkit-text-stroke: 0 !important;
-    color: rgba(255, 255, 255, 0.62) !important;
+    color: rgba(var(--ink), var(--outline)) !important;
   }
 }

@@ -14,7 +14,7 @@ export default function PhotoShowcase({ photos }: { photos: [Photo, Photo, Photo
           style={{ height: "clamp(360px, 52vh, 600px)" }}
         >
           {/* ── Main large photo ── */}
-          <div className="group relative overflow-hidden h-full">
+          <div className="on-dark group relative overflow-hidden h-full">
             <Image
               src={main.src}
               alt={main.label}
@@ -31,7 +31,7 @@ export default function PhotoShowcase({ photos }: { photos: [Photo, Photo, Photo
           {/* ── Right column: 2 stacked photos ── */}
           <div className="hidden lg:grid grid-rows-2 gap-px bg-white/[0.04] h-full">
             {[b, c].map((photo, i) => (
-              <div key={photo.src} className="group relative overflow-hidden">
+              <div key={photo.src} className="on-dark group relative overflow-hidden">
                 <Image
                   src={photo.src}
                   alt={photo.label}

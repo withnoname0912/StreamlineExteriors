@@ -37,7 +37,7 @@ export default function ServicesPage() {
             >
               Our
               <br />
-              <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.25)", color: "rgba(0,0,0,0)" }}>
+              <span style={{ WebkitTextStroke: "1.5px rgba(var(--ink),0.25)", color: "rgba(0,0,0,0)" }}>
                 Services.
               </span>
             </h1>
@@ -65,7 +65,7 @@ export default function ServicesPage() {
             >
               One Call.
               <br />
-              <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.28)", color: "rgba(0,0,0,0)" }}>
+              <span style={{ WebkitTextStroke: "1.5px rgba(var(--ink),0.28)", color: "rgba(0,0,0,0)" }}>
                 Every Scope.
               </span>
             </p>
@@ -76,13 +76,13 @@ export default function ServicesPage() {
           <div className="flex flex-col gap-3 lg:min-w-[220px]">
             <Link
               href="/contact"
-              className="group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-7 py-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-white"
+              className="cta group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-7 py-5 text-[11px] font-semibold uppercase tracking-[0.24em] text-white"
             >
               <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
               <span className="relative">Get a Free Estimate</span>
               <span className="relative w-8 h-8 border border-white/20 group-hover:border-white/40 flex items-center justify-center shrink-0 transition-colors duration-300">
                 <svg width="12" height="12" viewBox="0 0 13 13" fill="none">
-                  <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
             </Link>

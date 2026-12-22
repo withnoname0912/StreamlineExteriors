@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import Logo from "@/components/ui/Logo"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -112,7 +112,7 @@ export default function MobileMenu({ isOpen, onClose }: Props) {
             role="dialog"
             aria-modal="true"
             aria-label="Menu"
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col bg-[#000000] overflow-y-auto"
+            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-sm flex-col bg-black overflow-y-auto"
             variants={containerVariants}
             initial="closed"
             animate="open"
@@ -121,15 +121,7 @@ export default function MobileMenu({ isOpen, onClose }: Props) {
             {/* Header */}
             <div className="flex items-center justify-between px-6 py-6 border-b border-white/[0.07]">
               <Link href="/" onClick={onClose} className="flex items-center">
-                <Image
-                  src="/images/logo-white.png"
-                  width={640}
-                  height={118}
-                  sizes="240px"
-                  alt="Streamline Exteriors"
-                  className="h-7 w-auto"
-                  style={{ opacity: 0.92 }}
-                />
+                <Logo className="h-7 opacity-[0.92]" />
               </Link>
 
               <button
@@ -169,7 +161,7 @@ export default function MobileMenu({ isOpen, onClose }: Props) {
                             transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
                           >
                             <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
-                              <path d="M9 3V15M3 9H15" stroke="white" strokeWidth="1.5" strokeLinecap="round" />
+                              <path d="M9 3V15M3 9H15" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
                             </svg>
                           </m.div>
                         </button>
@@ -249,7 +241,7 @@ export default function MobileMenu({ isOpen, onClose }: Props) {
               <Link
                 href="/contact"
                 onClick={onClose}
-                className="group relative block w-full overflow-hidden border border-[#14008B] text-white text-[11px] font-semibold tracking-[0.22em] uppercase text-center py-[15px] transition-colors duration-300"
+                className="cta group relative block w-full overflow-hidden border border-[#14008B] text-white text-[11px] font-semibold tracking-[0.22em] uppercase text-center py-[15px] transition-colors duration-300"
               >
                 <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
                 <span className="relative">Get Estimate</span>

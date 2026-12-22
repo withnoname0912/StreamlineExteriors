@@ -47,13 +47,13 @@ function LogoRow({ speed = 40, reverse = false }: { speed?: number; reverse?: bo
                 alt={logo.alt}
                 width={logo.width}
                 height={logo.height}
-                className="h-7 w-auto object-contain"
-                style={{ filter: "brightness(0) invert(1)", opacity: 0.5 }}
+                className="h-7 w-auto object-contain mono-logo"
+                style={{ opacity: "var(--logo)" }}
               />
             ) : (
               <span
                 className="font-display font-black uppercase tracking-[0.06em] text-white whitespace-nowrap"
-                style={{ fontSize: "15px", opacity: 0.5 }}
+                style={{ fontSize: "15px", opacity: "var(--logo)" }}
               >
                 {logo.alt}
               </span>

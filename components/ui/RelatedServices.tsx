@@ -24,7 +24,7 @@ export default function RelatedServices({ serviceIds }: Props) {
               <Link
                 key={s.id}
                 href={`/${s.slug}`}
-                className="group relative bg-black p-8 lg:p-10 hover:bg-[#030018] transition-colors duration-300"
+                className="group relative bg-black p-8 lg:p-10 hover:bg-panel transition-colors duration-300"
               >
                 <div className="flex items-start justify-between gap-4 mb-5">
                   <span className="font-mono text-[9px] tracking-[0.28em] text-white">0{i + 1}</span>

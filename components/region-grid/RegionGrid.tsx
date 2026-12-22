@@ -31,7 +31,7 @@ export default function RegionGrid() {
             >
               The Work.
               <br />
-              <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.22)", color: "transparent" }}>
+              <span style={{ WebkitTextStroke: "1.5px rgba(var(--ink),0.22)", color: "transparent" }}>
                 Across the Region.
               </span>
             </h2>
@@ -56,7 +56,7 @@ export default function RegionGrid() {
           {STRIP_PHOTOS.map((photo, i) => (
             <div
               key={i}
-              className="relative overflow-hidden"
+              className="on-dark relative overflow-hidden"
               style={{ height: "clamp(380px, 58vh, 680px)" }}
               onMouseEnter={() => setHovered(i)}
               onMouseLeave={() => setHovered(null)}

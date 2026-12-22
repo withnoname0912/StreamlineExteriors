@@ -30,7 +30,7 @@ export default function CTA() {
   const bgY = useTransform(scrollYProgress, [0, 1], shouldReduceMotion ? ["0%", "0%"] : ["0%", "20%"])
 
   return (
-    <section ref={sectionRef} className="relative bg-black overflow-hidden">
+    <section ref={sectionRef} className="on-dark relative bg-black overflow-hidden">
 
       {/* ── Background ── */}
       <m.div className="absolute inset-0 will-change-transform" style={{ y: bgY }}>
@@ -49,8 +49,8 @@ export default function CTA() {
           className="absolute inset-0 opacity-[0.025]"
           style={{
             backgroundImage: [
-              "linear-gradient(rgba(255,255,255,1) 1px, transparent 1px)",
-              "linear-gradient(to right, rgba(255,255,255,1) 1px, transparent 1px)",
+              "linear-gradient(rgba(var(--ink),1) 1px, transparent 1px)",
+              "linear-gradient(to right, rgba(var(--ink),1) 1px, transparent 1px)",
             ].join(", "),
             backgroundSize: "80px 80px",
           }}
@@ -113,7 +113,7 @@ export default function CTA() {
                     style={{
                       fontSize: "clamp(56px, 8.5vw, 140px)",
                       ...(i === 1
-                        ? { WebkitTextStroke: "1.5px rgba(255,255,255,0.28)", color: "rgba(0,0,0,0)" }
+                        ? { WebkitTextStroke: "1.5px rgba(var(--ink),0.28)", color: "rgba(0,0,0,0)" }
                         : { color: "#ffffff" }),
                     }}
                     initial={{ y: "107%" }}
@@ -148,13 +148,13 @@ export default function CTA() {
               {/* Primary */}
               <Link
                 href="/contact"
-                className="group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white"
+                className="cta group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white"
               >
                 <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
                 <span className="relative">Get a Free Estimate</span>
                 <span className="relative w-9 h-9 border border-white/20 flex items-center justify-center shrink-0 group-hover:border-white/40 transition-colors duration-300">
                   <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                    <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
               </Link>

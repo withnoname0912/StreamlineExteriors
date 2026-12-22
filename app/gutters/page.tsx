@@ -121,7 +121,7 @@ export default function GuttersPage() {
           className="object-cover"
           style={{ objectPosition: "center 35%" }}
         />
-        <div className="absolute inset-0 bg-black/72" />
+        <div className="absolute inset-0 photo-veil" />
         <div
           className="absolute inset-0 pointer-events-none"
           style={{
@@ -130,6 +130,7 @@ export default function GuttersPage() {
           }}
         />
         <div className="relative max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28">
+          <div className="photo-text">
           <div className="flex items-center gap-4 mb-8">
             <div className="h-px w-10 bg-[#14008B]" />
             <span className="text-[10px] font-medium uppercase tracking-[0.42em] text-white">
@@ -144,7 +145,7 @@ export default function GuttersPage() {
             <br />
             <span
               style={{
-                WebkitTextStroke: "1.5px rgba(255,255,255,0.28)",
+                WebkitTextStroke: "1.5px rgba(var(--ink),0.28)",
                 color: "rgba(0,0,0,0)",
               }}
             >
@@ -180,13 +181,13 @@ export default function GuttersPage() {
           <div className="flex flex-col sm:flex-row gap-4">
             <Link
               href="/contact"
-              className="group relative inline-flex items-center justify-between gap-5 overflow-hidden border border-[#14008B] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white"
+              className="cta group relative inline-flex items-center justify-between gap-5 overflow-hidden border border-[#14008B] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white"
             >
               <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
               <span className="relative">Get a Gutter Quote</span>
               <span className="relative w-9 h-9 border border-white/20 group-hover:border-white/40 flex items-center justify-center shrink-0 transition-colors duration-300">
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                  <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
             </Link>
@@ -196,6 +197,7 @@ export default function GuttersPage() {
             >
               {BUSINESS.phone.primary}
             </a>
+          </div>
           </div>
         </div>
       </section>
@@ -212,7 +214,7 @@ export default function GuttersPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.05]">
             {/* Featured first card — Continuous Seamless is the core product */}
-            <div className="sm:col-span-2 bg-black p-8 lg:p-10 hover:bg-[#030018] transition-colors duration-300">
+            <div className="sm:col-span-2 bg-black p-8 lg:p-10 hover:bg-panel transition-colors duration-300">
               <div className="flex items-center gap-3 mb-5">
                 <span className="font-mono text-[9px] tracking-[0.28em] text-white">01</span>
                 <div className="h-px flex-1 bg-white/[0.06]" />
@@ -231,7 +233,7 @@ export default function GuttersPage() {
 
             {/* Remaining 5 systems */}
             {GUTTER_SYSTEMS.slice(1).map((gs, i) => (
-              <div key={i} className="bg-black p-8 lg:p-9 hover:bg-[#030018] transition-colors duration-300">
+              <div key={i} className="bg-black p-8 lg:p-9 hover:bg-panel transition-colors duration-300">
                 <div className="flex items-center gap-3 mb-5">
                   <span className="font-mono text-[9px] tracking-[0.28em] text-white">0{i + 2}</span>
                   <div className="h-px flex-1 bg-white/[0.06]" />
@@ -297,7 +299,7 @@ export default function GuttersPage() {
       </section>
 
       {/* ── Mid-page CTA ── */}
-      <section className="bg-[#030018] border-y border-[#14008B]/15">
+      <section className="bg-panel border-y border-[#14008B]/15">
         <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28 py-10">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <div>
@@ -311,13 +313,13 @@ export default function GuttersPage() {
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
               <Link
                 href="/contact"
-                className="group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white"
+                className="cta group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white"
               >
                 <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
                 <span className="relative">Get a Free Estimate</span>
                 <span className="relative w-7 h-7 border border-white/20 group-hover:border-white/40 flex items-center justify-center shrink-0 transition-colors duration-300">
                   <svg width="10" height="10" viewBox="0 0 13 13" fill="none">
-                    <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
               </Link>
@@ -355,7 +357,7 @@ export default function GuttersPage() {
             >
               Gutters That
               <br />
-              <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.28)", color: "rgba(0,0,0,0)" }}>
+              <span style={{ WebkitTextStroke: "1.5px rgba(var(--ink),0.28)", color: "rgba(0,0,0,0)" }}>
                 Last Decades.
               </span>
             </h2>
@@ -366,13 +368,13 @@ export default function GuttersPage() {
           <div className="flex flex-col gap-4 lg:min-w-[260px]">
             <Link
               href="/contact"
-              className="group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white"
+              className="cta group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white"
             >
               <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
               <span className="relative">Get Gutter Quote</span>
               <span className="relative w-9 h-9 border border-white/20 group-hover:border-white/40 flex items-center justify-center shrink-0 transition-colors duration-300">
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                  <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
             </Link>

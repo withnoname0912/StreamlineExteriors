@@ -3,6 +3,7 @@ import { Bebas_Neue, Inter } from "next/font/google"
 import Script from "next/script"
 import "./globals.css"
 import { OG_IMAGES } from "@/lib/seo"
+import { THEME_SCRIPT } from "@/lib/theme"
 import Navbar from "@/components/navbar/Navbar"
 import Footer from "@/components/footer/Footer"
 import Providers from "@/components/Providers"
@@ -124,10 +125,12 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      suppressHydrationWarning // the theme script sets data-theme before React starts
       className={`h-full antialiased bg-black ${inter.variable} ${bebasNeue.variable} font-sans`}
     >
       <head>
         <meta name="theme-color" content="#000000" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
         <noscript>

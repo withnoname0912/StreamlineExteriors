@@ -47,7 +47,7 @@ function VideoPanel({ video }: { video: VideoItem }) {
   }
 
   return (
-    <div className="relative overflow-hidden group cursor-pointer" style={{ aspectRatio: "16/9" }} onClick={togglePlay}>
+    <div className="on-dark relative overflow-hidden group cursor-pointer" style={{ aspectRatio: "16/9" }} onClick={togglePlay}>
       <video
         ref={videoRef}
         src={video.src}

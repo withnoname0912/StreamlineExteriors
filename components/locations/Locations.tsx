@@ -137,7 +137,7 @@ function CityHotspot({
           width: 44, height: 44,
           top: "50%", left: "50%",
           marginTop: -22, marginLeft: -22,
-          borderColor: isActive ? "rgba(20,0,139,0.7)" : "rgba(255,255,255,0.2)",
+          borderColor: isActive ? "rgba(20,0,139,0.7)" : "rgba(var(--ink),0.2)",
         }}
         animate={{ scale: [1, 2.2], opacity: [0.55, 0] }}
         transition={{ duration: 2.6, repeat: Infinity, ease: "easeOut", delay: city.pulseDelay }}
@@ -159,10 +159,13 @@ function CityHotspot({
         animate={{
           width: isActive ? 11 : 7,
           height: isActive ? 11 : 7,
-          backgroundColor: isActive ? "#14008B" : "rgba(255,255,255,0.72)",
+        }}
+        style={{
+          backgroundColor: isActive ? "#14008B" : "rgba(var(--ink),0.72)",
           boxShadow: isActive
             ? "0 0 0 2.5px rgba(20,0,139,0.35), 0 0 14px 4px rgba(20,0,139,0.5)"
-            : "0 0 6px 1px rgba(255,255,255,0.18)",
+            : "0 0 6px 1px rgba(var(--ink),0.18)",
+          transition: "background-color 0.3s, box-shadow 0.3s",
         }}
         transition={{ duration: 0.3, ease: EASE }}
       />
@@ -173,13 +176,12 @@ function CityHotspot({
           city.labelSide === "right" ? "left-4 text-left" : "right-4 text-right"
         }`}
       >
-        <m.span
+        <span
           className="block text-[10.5px] font-medium uppercase tracking-[0.2em] leading-none"
-          animate={{ color: isActive ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.4)" }}
-          transition={{ duration: 0.22 }}
+          style={{ color: isActive ? "rgba(var(--ink),0.95)" : "rgba(var(--ink),var(--quiet))", transition: "color 0.22s" }}
         >
           {city.name}
-        </m.span>
+        </span>
         <m.span
           className="block text-[8.5px] tracking-[0.16em] mt-[3px] leading-none text-white"
           animate={{ opacity: isActive ? 1 : 0 }}
@@ -227,7 +229,7 @@ function CityInfoPanel({ city }: { city: City | null }) {
       </p>
       <Link
         href={city.href}
-        className="group inline-flex items-center gap-3 border border-[#14008B]/55 px-7 py-[13px] text-[11px] font-semibold uppercase tracking-[0.24em] text-white hover:bg-[#14008B] transition-colors duration-300"
+        className="cta group inline-flex items-center gap-3 border border-[#14008B]/55 px-7 py-[13px] text-[11px] font-semibold uppercase tracking-[0.24em] text-white hover:bg-[#14008B] transition-colors duration-300"
       >
         <span>View {city.name}</span>
         <svg
@@ -276,7 +278,7 @@ function RegionMap({
           background: [
             "radial-gradient(ellipse at 28% 72%, rgba(20,0,139,0.14) 0%, transparent 48%)",
             "radial-gradient(ellipse at 76% 24%, rgba(26,16,84,0.12) 0%, transparent 44%)",
-            "linear-gradient(158deg, #010010 0%, #000000 55%, #000810 100%)",
+            "var(--map-ground)",
           ].join(", "),
         }}
       />
@@ -307,7 +309,7 @@ function RegionMap({
       >
         <defs>
           <pattern id="locGrid" width="8" height="8" patternUnits="userSpaceOnUse">
-            <path d="M 8 0 L 0 0 0 8" fill="none" stroke="rgba(255,255,255,0.016)" strokeWidth="0.2" />
+            <path d="M 8 0 L 0 0 0 8" fill="none" stroke="rgba(var(--ink),0.016)" strokeWidth="0.2" />
           </pattern>
         </defs>
 
@@ -316,14 +318,14 @@ function RegionMap({
 
         {/* Terrain hints */}
         {TERRAIN.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke="rgba(255,255,255,0.02)" strokeWidth="0.55" />
+          <path key={i} d={d} fill="none" stroke="rgba(var(--ink),0.02)" strokeWidth="0.55" />
         ))}
 
         {/* Province boundary */}
         <m.path
           d="M 65,1 L 65,99"
           fill="none"
-          stroke="rgba(255,255,255,0.055)"
+          stroke="rgba(var(--ink),0.055)"
           strokeWidth="0.35"
           strokeDasharray="1.8 5"
           initial={{ pathLength: 0 }}
@@ -332,10 +334,10 @@ function RegionMap({
         />
 
         {/* Province labels */}
-        <text x="32" y="95.5" fontSize="3.1" fill="rgba(255,255,255,0.07)" fontWeight="700" letterSpacing="1.8" textAnchor="middle">
+        <text x="32" y="95.5" fontSize="3.1" fill="rgba(var(--ink),0.07)" fontWeight="700" letterSpacing="1.8" textAnchor="middle">
           BRITISH COLUMBIA
         </text>
-        <text x="82" y="95.5" fontSize="3.1" fill="rgba(255,255,255,0.07)" fontWeight="700" letterSpacing="1.8" textAnchor="middle">
+        <text x="82" y="95.5" fontSize="3.1" fill="rgba(var(--ink),0.07)" fontWeight="700" letterSpacing="1.8" textAnchor="middle">
           ALBERTA
         </text>
 
@@ -349,7 +351,7 @@ function RegionMap({
               key={i}
               d={`M ${from.x},${from.y} L ${to.x},${to.y}`}
               fill="none"
-              stroke={conn.dashed ? "rgba(20,0,139,0.3)" : "rgba(255,255,255,0.09)"}
+              stroke={conn.dashed ? "rgba(20,0,139,0.3)" : "rgba(var(--ink),0.09)"}
               strokeWidth={conn.dashed ? "0.28" : "0.22"}
               strokeDasharray={conn.dashed ? "2 4.5" : undefined}
               initial={{ pathLength: 0 }}
@@ -361,17 +363,17 @@ function RegionMap({
 
         {/* Compass — top right */}
         <g transform="translate(94, 7)">
-          <line x1="0" y1="3.5" x2="0" y2="-0.5" stroke="rgba(255,255,255,0.18)" strokeWidth="0.35" />
-          <polygon points="0,-1.5 -0.6,0.5 0.6,0.5" fill="rgba(255,255,255,0.18)" />
-          <text x="0" y="-2.5" fontSize="2.4" fill="rgba(255,255,255,0.2)" textAnchor="middle" fontWeight="600" letterSpacing="0.4">N</text>
+          <line x1="0" y1="3.5" x2="0" y2="-0.5" stroke="rgba(var(--ink),0.18)" strokeWidth="0.35" />
+          <polygon points="0,-1.5 -0.6,0.5 0.6,0.5" fill="rgba(var(--ink),0.18)" />
+          <text x="0" y="-2.5" fontSize="2.4" fill="rgba(var(--ink),0.2)" textAnchor="middle" fontWeight="600" letterSpacing="0.4">N</text>
         </g>
 
         {/* Scale bar — bottom left */}
         <g transform="translate(5, 92)">
-          <line x1="0" y1="0" x2="12" y2="0" stroke="rgba(255,255,255,0.15)" strokeWidth="0.25" />
-          <line x1="0" y1="-1" x2="0" y2="1" stroke="rgba(255,255,255,0.15)" strokeWidth="0.25" />
-          <line x1="12" y1="-1" x2="12" y2="1" stroke="rgba(255,255,255,0.15)" strokeWidth="0.25" />
-          <text x="6" y="-2" fontSize="2" fill="rgba(255,255,255,0.15)" textAnchor="middle" letterSpacing="0.3">~100 KM</text>
+          <line x1="0" y1="0" x2="12" y2="0" stroke="rgba(var(--ink),0.15)" strokeWidth="0.25" />
+          <line x1="0" y1="-1" x2="0" y2="1" stroke="rgba(var(--ink),0.15)" strokeWidth="0.25" />
+          <line x1="12" y1="-1" x2="12" y2="1" stroke="rgba(var(--ink),0.15)" strokeWidth="0.25" />
+          <text x="6" y="-2" fontSize="2" fill="rgba(var(--ink),0.15)" textAnchor="middle" letterSpacing="0.3">~100 KM</text>
         </g>
       </svg>
 

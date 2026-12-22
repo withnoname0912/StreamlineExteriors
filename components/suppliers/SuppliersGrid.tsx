@@ -138,7 +138,7 @@ function SupplierCard({
         <div
           className="h-10 flex items-center mb-5"
           style={{
-            opacity: isDimmed ? 0.08 : isHovered ? 1 : 0.42,
+            opacity: isDimmed ? 0.08 : isHovered ? 1 : "calc(var(--logo) - 0.08)",
             transition: "opacity 0.28s ease",
           }}
         >
@@ -148,8 +148,7 @@ function SupplierCard({
               alt={supplier.name}
               width={supplier.width}
               height={supplier.height}
-              className="max-h-full w-auto max-w-[180px] object-contain object-left"
-              style={{ filter: "brightness(0) invert(1)" }}
+              className="max-h-full w-auto max-w-[180px] object-contain object-left mono-logo"
             />
           ) : (
             <span className="font-display font-black uppercase tracking-[0.06em] text-white" style={{ fontSize: "22px" }}>
@@ -176,14 +175,9 @@ function SupplierCard({
       </div>
 
       {/* Border */}
-      <m.div
-        className="absolute inset-0 border pointer-events-none"
-        animate={{
-          borderColor: isHovered
-            ? "rgba(20,0,139,0.45)"
-            : "rgba(255,255,255,0.055)",
-        }}
-        transition={{ duration: 0.4 }}
+      <div
+        className="absolute inset-0 border pointer-events-none transition-colors duration-400"
+        style={{ borderColor: isHovered ? "rgba(20,0,139,0.45)" : "rgba(var(--ink),0.055)" }}
       />
     </m.div>
   )
@@ -245,7 +239,7 @@ export default function SuppliersGrid() {
           <div className="border border-white/[0.055]">
             <div
               className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px"
-              style={{ backgroundColor: "rgba(255,255,255,0.052)" }}
+              style={{ backgroundColor: "rgba(var(--ink),0.052)" }}
             >
               {SUPPLIERS.map((supplier, i) => (
                 <SupplierCard

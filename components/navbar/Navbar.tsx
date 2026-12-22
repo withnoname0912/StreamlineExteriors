@@ -1,6 +1,5 @@
 "use client"
 
-import Image from "next/image"
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
@@ -8,6 +7,8 @@ import { AnimatePresence } from "framer-motion"
 import * as m from "framer-motion/m"
 import { NAV_ITEMS, type NavItem } from "./nav-data"
 import { BUSINESS } from "@/lib/site-content"
+import LogoImage from "@/components/ui/Logo"
+import ThemeToggle from "@/components/ui/ThemeToggle"
 import MobileMenu from "./MobileMenu"
 
 const EASE = [0.22, 1, 0.36, 1] as const
@@ -46,16 +47,7 @@ function Logo() {
   }
   return (
     <Link href="/" onClick={handleClick} className="flex items-center shrink-0">
-      <Image
-        src="/images/logo-white.png"
-        width={640}
-        height={118}
-        sizes="240px"
-        loading="eager"
-        alt="Streamline Exteriors"
-        className="h-11 w-auto transition-all duration-500"
-        style={{ opacity: 0.92 }}
-      />
+      <LogoImage className="h-9 sm:h-11 opacity-[0.92]" eager />
     </Link>
   )
 }
@@ -70,8 +62,8 @@ function MegaMenu({ item, onNavigate }: { item: NavItem; onNavigate: () => void 
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="absolute top-full left-0 right-0 bg-[#000000]/[0.97] backdrop-blur-2xl border-t border-white/[0.07]"
-      style={{ boxShadow: "0 32px 64px -16px rgba(0,0,0,0.8)" }}
+      className="absolute top-full left-0 right-0 bg-black border-t border-white/[0.07]"
+      style={{ boxShadow: "0 32px 64px -16px rgba(0,0,0,var(--shadow))" }}
     >
       <div className="max-w-[1400px] mx-auto px-8 py-12 grid grid-cols-[1fr_1fr_1fr] gap-16">
         {/* Nav columns */}
@@ -214,20 +206,12 @@ export default function Navbar() {
   return (
     <>
       {/* Main navbar */}
-      <m.header
-        className="fixed top-0 left-0 right-0 z-50"
-        initial={false}
-        animate={{
-          backgroundColor: scrolled || hasMega
-            ? "rgba(0,0,0,0.92)"
-            : "rgba(0,0,0,0)",
-          borderBottomColor: scrolled || hasMega
-            ? "rgba(255,255,255,0.07)"
-            : "rgba(255,255,255,0)",
-          backdropFilter: scrolled || hasMega ? "blur(24px)" : "blur(0px)",
-        }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        style={{ borderBottomWidth: 1, borderBottomStyle: "solid" }}
+      <header
+        className={`site-header fixed top-0 left-0 right-0 z-50 border-b transition-[background-color,border-color,backdrop-filter] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          scrolled || hasMega
+            ? "bg-black/92 border-white/[0.07] backdrop-blur-xl"
+            : "bg-black/0 border-white/0"
+        }`}
         onMouseLeave={handleNavLeave}
         onKeyDown={(e) => {
           if (e.key === "Escape") setActiveMenu(null)
@@ -265,8 +249,8 @@ export default function Navbar() {
                     className="relative flex items-center gap-1 px-4 py-2 text-[12.5px] font-medium tracking-[0.18em] uppercase transition-colors duration-300"
                     style={{
                       color: isActive
-                        ? "white"
-                        : "rgba(255,255,255,0.65)",
+                        ? "rgb(var(--ink))"
+                        : "rgba(var(--ink),var(--nav))",
                     }}
                   >
                     {item.label}
@@ -305,18 +289,18 @@ export default function Navbar() {
 
           {/* Desktop CTA */}
           <div className="hidden lg:flex items-center gap-4">
+            <ThemeToggle className="-mr-2" />
             <a
               href={BUSINESS.phone.primaryHref}
               className="text-[11px] tracking-[0.15em] uppercase transition-colors duration-300"
-              style={{ color: "rgba(255,255,255,0.65)" }}
+              style={{ color: "rgba(var(--ink),var(--nav))" }}
             >
               {BUSINESS.phone.primary}
             </a>
             <Link
               href="/contact"
-              className="relative overflow-hidden group inline-flex items-center gap-2 border border-[#14008B] px-5 py-[9px] text-[11px] font-semibold tracking-[0.22em] uppercase transition-all duration-300"
-              style={{ color: "white" }}
-            >
+              className="cta relative overflow-hidden group inline-flex items-center gap-2 border border-[#14008B] px-5 py-[9px] text-[11px] font-semibold tracking-[0.22em] uppercase text-white transition-all duration-300"
+                          >
               <span className="absolute inset-0 bg-[#14008B] translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
               <span className="relative group-hover:text-white transition-colors duration-300">Free Estimate</span>
               <span className="relative group-hover:text-white transition-colors duration-300">
@@ -327,35 +311,21 @@ export default function Navbar() {
             </Link>
           </div>
 
-          {/* Mobile hamburger */}
+          {/* Phone and tablet: theme switch and menu button */}
+          <div className="flex items-center gap-2 lg:hidden">
+          <ThemeToggle />
           <button
             onClick={() => setMobileOpen(true)}
-            className="lg:hidden flex flex-col gap-[5px] p-2 group"
+            className="flex flex-col gap-[5px] p-2 group"
             aria-label="Open menu"
             aria-haspopup="dialog"
             aria-expanded={mobileOpen}
           >
-            <m.span
-              className="block w-6 h-px origin-right"
-              initial={false}
-              animate={{ backgroundColor: "rgba(255,255,255,1)" }}
-              whileHover={{ scaleX: 0.7 }}
-              transition={{ duration: 0.3 }}
-            />
-            <m.span
-              className="block w-6 h-px"
-              initial={false}
-              animate={{ backgroundColor: "rgba(255,255,255,1)" }}
-              transition={{ duration: 0.3 }}
-            />
-            <m.span
-              className="block w-6 h-px origin-right"
-              initial={false}
-              animate={{ backgroundColor: "rgba(255,255,255,0.5)" }}
-              whileHover={{ scaleX: 1 }}
-              transition={{ duration: 0.3 }}
-            />
+            <span className="block w-6 h-px bg-white" />
+            <span className="block w-6 h-px bg-white" />
+            <span className="block w-6 h-px bg-white/50" />
           </button>
+          </div>
         </div>
 
         {/* Mega menu */}
@@ -366,7 +336,7 @@ export default function Navbar() {
             )}
           </AnimatePresence>
         </div>
-      </m.header>
+      </header>
 
       {/* Mobile menu */}
       <MobileMenu isOpen={mobileOpen} onClose={() => setMobileOpen(false)} />

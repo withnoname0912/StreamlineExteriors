@@ -59,7 +59,7 @@ export default function ContactPage() {
             >
               Get in
               <br />
-              <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.28)", color: "rgba(0,0,0,0)" }}>
+              <span style={{ WebkitTextStroke: "1.5px rgba(var(--ink),0.28)", color: "rgba(0,0,0,0)" }}>
                 Touch.
               </span>
             </h1>
@@ -98,7 +98,7 @@ export default function ContactPage() {
           {/* pt-20 = navbar height (h-20), so the photo sits below the header links */}
 
           {/* Photo */}
-          <div className="relative overflow-hidden" style={{ flex: "0 0 48%" }}>
+          <div className="on-dark relative overflow-hidden" style={{ flex: "0 0 48%" }}>
             <Image
               src="/images/projects/multifamily-keystone-side.jpg"
               alt="Streamline Exteriors project"

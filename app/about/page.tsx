@@ -132,7 +132,7 @@ export default function AboutPage() {
                 <br />
                 <span
                   style={{
-                    WebkitTextStroke: "2.5px rgba(255,255,255,0.65)",
+                    WebkitTextStroke: "2.5px rgba(var(--ink),0.65)",
                     color: "rgba(0,0,0,0)",
                   }}
                 >
@@ -144,13 +144,13 @@ export default function AboutPage() {
               </p>
               <Link
                 href="/contact"
-                className="group relative inline-flex items-center gap-4 overflow-hidden border border-[#14008B] px-7 py-4 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white mb-10 lg:mb-0"
+                className="cta group relative inline-flex items-center gap-4 overflow-hidden border border-[#14008B] px-7 py-4 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white mb-10 lg:mb-0"
               >
                 <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
                 <span className="relative">Get a Free Estimate</span>
                 <span className="relative w-7 h-7 border border-white/20 group-hover:border-white/40 flex items-center justify-center shrink-0 transition-colors duration-300">
                   <svg width="10" height="10" viewBox="0 0 13 13" fill="none">
-                    <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
               </Link>
@@ -258,7 +258,7 @@ export default function AboutPage() {
           style={{ height: "clamp(420px, 58vh, 640px)" }}
         >
           {/* Left — residential night */}
-          <div className="group relative overflow-hidden h-full">
+          <div className="on-dark group relative overflow-hidden h-full">
             <Image
               src="/images/projects/residential-night.jpg"
               alt="Luxury residential exterior — night"
@@ -275,7 +275,7 @@ export default function AboutPage() {
           </div>
 
           {/* Centre — commercial multifamily */}
-          <div className="group relative overflow-hidden h-full">
+          <div className="on-dark group relative overflow-hidden h-full">
             <Image
               src="/images/projects/multifamily-mountain-complex.jpg"
               alt="Commercial exterior — BC"
@@ -292,7 +292,7 @@ export default function AboutPage() {
           </div>
 
           {/* Right — multifamily strata */}
-          <div className="group relative overflow-hidden h-full">
+          <div className="on-dark group relative overflow-hidden h-full">
             <Image
               src="/images/projects/multifamily-strata.jpg"
               alt="Multifamily strata exterior — BC"
@@ -373,7 +373,7 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-px bg-white/[0.05]">
             {PROCESS_STEPS.map((step) => (
-              <div key={step.num} className="bg-black p-8 lg:p-9 hover:bg-[#030018] transition-colors duration-300">
+              <div key={step.num} className="bg-black p-8 lg:p-9 hover:bg-panel transition-colors duration-300">
                 <div className="flex items-center gap-3 mb-6">
                   <span className="font-mono text-[9px] tracking-[0.28em] text-white">{step.num}</span>
                   <div className="h-px flex-1 bg-white/[0.06]" />
@@ -392,7 +392,7 @@ export default function AboutPage() {
       </section>
 
       {/* ── Mid-page CTA ── */}
-      <section className="bg-[#030018] border-y border-[#14008B]/15">
+      <section className="bg-panel border-y border-[#14008B]/15">
         <div className="max-w-[1400px] mx-auto px-6 sm:px-10 lg:px-20 xl:px-28 py-10">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-6">
             <div>
@@ -406,13 +406,13 @@ export default function AboutPage() {
             <div className="flex flex-col sm:flex-row gap-3 shrink-0">
               <Link
                 href="/contact"
-                className="group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white"
+                className="cta group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-7 py-3.5 text-[10.5px] font-semibold uppercase tracking-[0.24em] text-white"
               >
                 <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
                 <span className="relative">Get a Free Estimate</span>
                 <span className="relative w-7 h-7 border border-white/20 group-hover:border-white/40 flex items-center justify-center shrink-0 transition-colors duration-300">
                   <svg width="10" height="10" viewBox="0 0 13 13" fill="none">
-                    <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                    <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 </span>
               </Link>
@@ -439,7 +439,7 @@ export default function AboutPage() {
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-white/[0.05]">
             {/* Featured first credential — Gentek is the flagship certification */}
-            <div className="sm:col-span-2 bg-black p-8 lg:p-10 hover:bg-[#030018] transition-colors duration-300">
+            <div className="sm:col-span-2 bg-black p-8 lg:p-10 hover:bg-panel transition-colors duration-300">
               <div className="flex items-center gap-3 mb-5">
                 <span className="font-mono text-[9px] tracking-[0.28em] text-white">01</span>
                 <div className="h-px flex-1 bg-white/[0.06]" />
@@ -455,7 +455,7 @@ export default function AboutPage() {
 
             {/* Remaining 5 credentials */}
             {CREDENTIAL_DETAILS.slice(1).map((cred, i) => (
-              <div key={i} className="bg-black p-8 lg:p-9 hover:bg-[#030018] transition-colors duration-300">
+              <div key={i} className="bg-black p-8 lg:p-9 hover:bg-panel transition-colors duration-300">
                 <div className="flex items-center gap-3 mb-5">
                   <span className="font-mono text-[9px] tracking-[0.28em] text-white">0{i + 2}</span>
                   <div className="h-px flex-1 bg-white/[0.06]" />
@@ -490,7 +490,7 @@ export default function AboutPage() {
             >
               Thirty Years.
               <br />
-              <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.28)", color: "rgba(0,0,0,0)" }}>
+              <span style={{ WebkitTextStroke: "1.5px rgba(var(--ink),0.28)", color: "rgba(0,0,0,0)" }}>
                 One Standard.
               </span>
             </h2>
@@ -501,13 +501,13 @@ export default function AboutPage() {
           <div className="flex flex-col gap-4 lg:min-w-[260px]">
             <Link
               href="/contact"
-              className="group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white"
+              className="cta group relative inline-flex items-center justify-between gap-4 overflow-hidden border border-[#14008B] px-8 py-5 text-[11.5px] font-semibold uppercase tracking-[0.24em] text-white"
             >
               <span className="absolute inset-0 translate-y-full bg-[#14008B] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0" />
               <span className="relative">Get a Free Estimate</span>
               <span className="relative w-9 h-9 border border-white/20 group-hover:border-white/40 flex items-center justify-center shrink-0 transition-colors duration-300">
                 <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
-                  <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="white" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+                  <path d="M2 6.5H11M11 6.5L6.5 2M11 6.5L6.5 11" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </span>
             </Link>

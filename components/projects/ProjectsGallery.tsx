@@ -52,7 +52,7 @@ export default function ProjectsGallery({ projects }: { projects: GalleryProject
             >
               The Work
               <br />
-              <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.22)", color: "transparent" }}>
+              <span style={{ WebkitTextStroke: "1.5px rgba(var(--ink),0.22)", color: "transparent" }}>
                 Speaks.
               </span>
             </h1>
@@ -66,7 +66,7 @@ export default function ProjectsGallery({ projects }: { projects: GalleryProject
                   aria-pressed={active === f.value}
                   className={`px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.26em] border transition-all duration-200 ${
                     active === f.value
-                      ? "bg-[#14008B] border-[#14008B] text-white"
+                      ? "on-dark bg-[#14008B] border-[#14008B] text-white"
                       : "border-white/[0.12] text-white hover:border-white/30"
                   }`}
                 >
@@ -86,10 +86,10 @@ export default function ProjectsGallery({ projects }: { projects: GalleryProject
               {filtered.map((project, i) => (
                 <div
                   key={project.id}
-                  className="group block bg-[#0a0a0a]"
+                  className="group block bg-surface"
                 >
                   {/* Photo */}
-                  <div className="relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
+                  <div className="on-dark relative overflow-hidden" style={{ aspectRatio: "4/3" }}>
                     <Image
                       src={project.image}
                       alt={`${project.title} — ${project.material}`}

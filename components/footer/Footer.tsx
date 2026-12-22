@@ -1,6 +1,6 @@
 "use client"
 
-import Image from "next/image"
+import Logo from "@/components/ui/Logo"
 import Link from "next/link"
 import { useRef } from "react"
 import {  useInView } from "framer-motion"
@@ -118,15 +118,7 @@ export default function Footer() {
             transition={{ delay: 0.1, duration: 0.85, ease: EASE }}
           >
             <div className="mb-6">
-              <Image
-                src="/images/logo-white.png"
-                width={640}
-                height={118}
-                sizes="240px"
-                alt="Streamline Exteriors"
-                className="h-10 w-auto"
-                style={{ opacity: 0.88 }}
-              />
+              <Logo className="h-10 opacity-[0.88]" />
             </div>
 
             <p className="text-white text-[12.5px] font-light leading-relaxed tracking-wide max-w-[310px] mb-6">

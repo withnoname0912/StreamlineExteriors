@@ -67,7 +67,7 @@ export default function ServicesGrid() {
             >
               Built For
               <br />
-              <span style={{ WebkitTextStroke: "1.5px rgba(255,255,255,0.25)", color: "rgba(0,0,0,0)" }}>
+              <span style={{ WebkitTextStroke: "1.5px rgba(var(--ink),0.25)", color: "rgba(0,0,0,0)" }}>
                 Permanence.
               </span>
             </h2>
@@ -82,7 +82,7 @@ export default function ServicesGrid() {
       {/* ── Services — full-bleed alternating split ── */}
       <section
         className="flex flex-col"
-        style={{ gap: "1px", background: "rgba(255,255,255,0.05)" }}
+        style={{ gap: "1px", background: "rgba(var(--ink),0.05)" }}
       >
         {SERVICES.map((s, i) => {
           const photoRight = i % 2 === 1
@@ -96,7 +96,7 @@ export default function ServicesGrid() {
             >
               {/* ── Photo ── */}
               <div
-                className={`relative h-[62vw] max-h-[520px] lg:max-h-none lg:h-auto lg:w-1/2 shrink-0 overflow-hidden${photoRight ? " lg:order-2" : ""}`}
+                className={`on-dark relative h-[62vw] max-h-[520px] lg:max-h-none lg:h-auto lg:w-1/2 shrink-0 overflow-hidden${photoRight ? " lg:order-2" : ""}`}
               >
                 <Image
                   src={s.photo}

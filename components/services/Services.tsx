@@ -142,10 +142,10 @@ function ServiceRow({
               style={{
                 fontSize: "clamp(32px, 4.5vw, 78px)",
                 color: isDimmed
-                  ? "rgba(255,255,255,0.26)"
+                  ? "rgba(var(--ink),0.26)"
                   : isActive
-                  ? "rgba(255,255,255,1)"
-                  : "rgba(255,255,255,0.82)",
+                  ? "rgba(var(--ink),1)"
+                  : "rgba(var(--ink),max(0.82, var(--nav)))",
                 transition: "color 0.28s ease",
               }}
             >
@@ -168,17 +168,12 @@ function ServiceRow({
             </m.span>
 
             {/* Arrow indicator */}
-            <m.div
-              className="w-10 h-10 shrink-0 flex items-center justify-center border border-white/10"
-              animate={{
-                borderColor: isActive
-                  ? "rgba(20,0,139,0.7)"
-                  : "rgba(255,255,255,0.08)",
-                backgroundColor: isActive
-                  ? "rgba(20,0,139,0.18)"
-                  : "rgba(255,255,255,0)",
+            <div
+              className="w-10 h-10 shrink-0 flex items-center justify-center border transition-colors duration-300"
+              style={{
+                borderColor: isActive ? "rgba(20,0,139,0.7)" : "rgba(var(--ink),0.08)",
+                backgroundColor: isActive ? "rgba(20,0,139,0.18)" : "transparent",
               }}
-              transition={{ duration: 0.3 }}
             >
               <m.svg
                 width="14"
@@ -190,14 +185,14 @@ function ServiceRow({
               >
                 <path
                   d="M2 7H12M12 7L7 2M12 7L7 12"
-                  stroke="white"
+                  stroke="currentColor"
                   strokeOpacity={isActive ? 0.9 : 0.4}
                   strokeWidth="1.3"
                   strokeLinecap="round"
                   strokeLinejoin="round"
                 />
               </m.svg>
-            </m.div>
+            </div>
           </div>
         </div>
 
@@ -315,7 +310,7 @@ export default function Services({ showHeader = true }: { showHeader?: boolean }
 
         {/* Sticky photo panel — xl screens only */}
         <div className="hidden xl:block xl:w-[40%] shrink-0 relative border-l border-white/[0.05]">
-          <div className="sticky top-20" style={{ height: "calc(100vh - 80px)" }}>
+          <div className="on-dark sticky top-20 bg-black" style={{ height: "calc(100vh - 80px)" }}>
             <AnimatePresence mode="wait">
               <m.div
                 key={activeService.id}
