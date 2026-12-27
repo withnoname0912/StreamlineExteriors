@@ -275,9 +275,10 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
     const flat = at.clone().multiply(new THREE.Matrix4().makeRotationX(-Math.PI / 2))
     for (const q of r.parts) {
       const x0 = along(r, q.x0), x1 = along(r, q.x1)
-      for (let x = x0; x < x1 - 0.05; x += 0.6)
-        rafters.push({ at, x, y: 0, w: STUD, h: RAFTER, z0: q.z0, z1: q.z1, delay: 0.1 * k + (0.5 * (x - x0)) / (x1 - x0), grow: "y", tint: (noise(x + k) - 0.5) * 0.26 })
-      rafters.push({ at, x: x1 - STUD, y: 0, w: STUD, h: RAFTER, z0: q.z0, z1: q.z1, delay: 0.1 * k + 0.5, grow: "y" })
+      // Rafters stop behind the board that closes the front edge. Sharing its face would make both flicker
+      for (let x = x0; x < x1 - STUD * 2; x += 0.6)
+        rafters.push({ at, x, y: 0, w: STUD, h: RAFTER, z0: q.z0, z1: q.z1 - STUD, delay: 0.1 * k + (0.5 * (x - x0)) / (x1 - x0), grow: "y", tint: (noise(x + k) - 0.5) * 0.26 })
+      rafters.push({ at, x: x1 - STUD, y: 0, w: STUD, h: RAFTER, z0: q.z0, z1: q.z1 - STUD, delay: 0.1 * k + 0.5, grow: "y" })
       rafters.push({ at, x: x0, y: 0, w: x1 - x0, h: RAFTER, z0: q.z1 - STUD, z1: q.z1, delay: 0.1 * k + 0.5, grow: "x" })
       for (let row = 0, z = q.z1; z > q.z0 + 0.02; row++, z -= 1.2)
         for (let x = x0 - (row % 2) * 1.2; x < x1; x += 2.4) {
