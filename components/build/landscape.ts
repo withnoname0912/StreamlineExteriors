@@ -1,11 +1,11 @@
 import * as THREE from "three"
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js"
+import { PICTURES, ROCKS } from "./assets"
 
 /**
  * The ground around the house: a mown lawn with planting beds, a line of natural boulders down each side of the lot, and Okanagan meadow beyond.
  * Plants, rocks and ground are scans from Poly Haven (CC0). Plants are rendered to pictures that always face the camera.
  */
-const FOLDER = "/images/build/"
 const isSmall = () => window.innerWidth * Math.min(window.devicePixelRatio, 2) < 1300
 
 export type LandscapeParts = { plants: THREE.Texture; meadow: THREE.Texture[]; lawn: THREE.Texture; bark: THREE.Texture; gravel: THREE.Texture[]; rocks: THREE.Mesh[] }
@@ -14,8 +14,8 @@ export type LandscapeParts = { plants: THREE.Texture; meadow: THREE.Texture[]; l
 export async function loadLandscape(): Promise<LandscapeParts | null> {
   try {
     const textures = new THREE.TextureLoader()
-    const ground = async (name: string) => {
-      const [color, relief] = await Promise.all([textures.loadAsync(`${FOLDER}${name}.webp`), textures.loadAsync(`${FOLDER}${name}-relief.webp`)])
+    const ground = async (picture: string, bumps: string) => {
+      const [color, relief] = await Promise.all([textures.loadAsync(picture), textures.loadAsync(bumps)])
       color.colorSpace = THREE.SRGBColorSpace
       for (const t of [color, relief]) {
         t.wrapS = t.wrapT = THREE.RepeatWrapping
@@ -24,10 +24,10 @@ export async function loadLandscape(): Promise<LandscapeParts | null> {
       return [color, relief]
     }
     const [plants, meadow, gravel, lawn, bark, model] = await Promise.all([
-      textures.loadAsync(`${FOLDER}${isSmall() ? "plants-small" : "plants"}.webp`),
-      ground("meadow"), ground("gravel"),
-      textures.loadAsync(`${FOLDER}lawn.webp`), textures.loadAsync(`${FOLDER}bark.webp`),
-      new GLTFLoader().loadAsync("/models/rocks/rocks.gltf"),
+      textures.loadAsync(PICTURES.plants),
+      ground(PICTURES.meadow, PICTURES.meadowRelief), ground(PICTURES.gravel, PICTURES.gravelRelief),
+      textures.loadAsync(PICTURES.lawn), textures.loadAsync(PICTURES.bark),
+      new GLTFLoader().loadAsync(ROCKS),
     ])
     plants.colorSpace = THREE.SRGBColorSpace
     for (const t of [lawn, bark]) {

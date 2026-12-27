@@ -54,6 +54,8 @@ export type HouseScene = {
   /** Draws the build at this point. With `seconds` since the last frame the camera glides there, without it cuts straight to it. Returns true while the camera is still on its way. */
   render: (progress: number, seconds?: number) => boolean
   resize: (width: number, height: number) => void
+  /** Gets the graphics card ready in short turns, so the page stays usable. Ends on the first picture of the build. */
+  prepare: () => Promise<void>
   dispose: () => void
 }
 
@@ -926,13 +928,27 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
     camera.lookAt(target)
   }
 
-  // Sharpness: large screens need fewer extra pixels than phones; a step lower whenever the device cannot keep up
-  let sharpness = Math.min(window.devicePixelRatio, window.innerWidth > 1000 ? 1.6 : 2), slow = 0
+  // Sharpness: phones are held close, so they need more pixels per point than large screens
+  const [SHARPEST, SOFTEST] = window.innerWidth > 1000 ? [Math.min(window.devicePixelRatio, 1.6), 1] : [Math.min(window.devicePixelRatio, 2.5), Math.min(window.devicePixelRatio, 1.75)]
+  let sharpness = SHARPEST, frames = 0, time = 0, paceBefore = 0, settled = false
+  /** A device that is too slow gets a step less. If that does not speed it up, something else sets the pace, such as a phone saving battery, and the sharpness comes back for good. */
   function keepUp(seconds: number) {
-    slow = clamp(slow + (seconds > 0.024 ? 1 : -0.5), 0, 12)
-    if (slow < 12 || sharpness <= 1) return
-    slow = 0
-    sharpness = Math.max(1, sharpness * 0.8)
+    if (settled) return
+    frames++
+    time += seconds
+    if (frames < 30) return
+    const average = time / frames
+    frames = time = 0
+    if (paceBefore && average > paceBefore * 0.9) {
+      sharpness = SHARPEST
+      settled = true
+    } else if (average > 0.024 && sharpness > SOFTEST) {
+      paceBefore = average
+      sharpness = Math.max(SOFTEST, sharpness * 0.8)
+    } else {
+      paceBefore = 0
+      return
+    }
     renderer.setPixelRatio(sharpness)
   }
 
@@ -948,11 +964,20 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
     renderer.render(scene, camera)
     return view !== p
   }
-  // Draw every layer once while the canvas is still hidden, so nothing stutters the first time it appears
-  for (const p of [1.4, 1.75, 2.5, 4.7, 7.5, 8.3, 8.45, 8.7, END, INTRO_START]) render(p)
+  const prepare = async () => {
+    await renderer.compileAsync(scene, camera)
+    // Draw every layer once while the canvas is still hidden, so nothing stutters the first time it appears
+    for (const p of [1.4, 1.75, 2.5, 4.7, 7.5, 8.3, 8.45, 8.7, END, INTRO_START]) {
+      await new Promise((resolve) => setTimeout(resolve))
+      if (gone) return
+      render(p)
+    }
+  }
+  let gone = false
 
   return {
     render,
+    prepare,
     resize(width, height) {
       renderer.setPixelRatio(sharpness)
       renderer.setSize(width, height, false)
@@ -965,6 +990,7 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
       camera.updateProjectionMatrix()
     },
     dispose() {
+      gone = true
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return
         o.geometry.dispose()

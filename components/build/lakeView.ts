@@ -1,7 +1,7 @@
 import * as THREE from "three"
+import { PICTURES } from "./assets"
 
-/** Kalamalka Lake from above Coldstream. Photo: Judy Gallagher, CC BY 2.0, with sky and water extended. */
-const PHOTO = { large: "/images/build/kalamalka-lake.webp", small: "/images/build/kalamalka-lake-small.webp" }
+// The picture: Kalamalka Lake from above Coldstream. Photo: Judy Gallagher, CC BY 2.0, with sky and water extended
 /** Row of the picture that sits just below eye level, as a share of its height from the bottom. The far shore is close to it. */
 const SHORE = 0.322
 /** How much of the horizon the picture covers, and the direction of its middle as seen by the camera. */
@@ -10,8 +10,7 @@ const WIDTH = THREE.MathUtils.degToRad(72), MIDDLE = THREE.MathUtils.degToRad(24
 /** The picture, or nothing when it cannot be loaded. The house still works without it. */
 export async function loadLakePhoto(): Promise<THREE.Texture | null> {
   try {
-    const small = window.innerWidth * Math.min(window.devicePixelRatio, 2) < 1300
-    const photo = await new THREE.TextureLoader().loadAsync(small ? PHOTO.small : PHOTO.large)
+    const photo = await new THREE.TextureLoader().loadAsync(PICTURES.lake)
     photo.colorSpace = THREE.SRGBColorSpace
     photo.wrapS = THREE.MirroredRepeatWrapping
     return photo

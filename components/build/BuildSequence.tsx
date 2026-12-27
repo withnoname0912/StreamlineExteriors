@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
+import { startDownloads } from "./assets"
 import type { HouseScene } from "./houseScene"
 import { END, GUTTERS_DONE, INTRO_START, SCROLL_START, STEPS } from "./steps"
 
@@ -87,10 +88,15 @@ export default function BuildSequence() {
       request()
     }
 
+    startDownloads()
     Promise.all([import("./houseScene"), import("./lakeView").then(({ loadLakePhoto }) => loadLakePhoto()), import("./landscape").then(({ loadLandscape }) => loadLandscape())])
-      .then(([{ createHouseScene }, photo, landscape]) => {
+      .then(async ([{ createHouseScene }, photo, landscape]) => {
         if (cancelled) return
-        house = createHouseScene(canvas, photo, landscape)
+        const scene = createHouseScene(canvas, photo, landscape)
+        scene.resize(canvas.clientWidth, canvas.clientHeight)
+        await scene.prepare()
+        if (cancelled) return scene.dispose()
+        house = scene
         setStatus("ready")
         resize()
       })
@@ -125,10 +131,20 @@ export default function BuildSequence() {
   return (
     <section ref={sectionRef} className="build-sequence relative bg-black" style={{ height: `${SCROLLED * 95 + 100}vh` }} aria-label="How we build an exterior">
       <div className="sticky top-0 h-svh overflow-hidden">
+        {/* The first picture of the build, already drawn: on screen at once, until the 3D version takes over in the same spot */}
+        <picture>
+          <source media="(min-aspect-ratio: 1/1)" srcSet="/images/build/first-wide.webp" />
+          <img
+            src="/images/build/first-tall.webp"
+            alt=""
+            fetchPriority="high"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_33%] [@media(min-aspect-ratio:1/1)]:object-[50%_41%]"
+          />
+        </picture>
         <canvas
           ref={canvasRef}
           aria-hidden
-          className={`absolute inset-0 h-full w-full transition-opacity duration-1000 ${status === "ready" ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${status === "ready" ? "opacity-100" : "opacity-0"}`}
         />
         {/* The same height on every step, so it never moves */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-black from-62% to-transparent lg:h-[31%] lg:from-55%" />
