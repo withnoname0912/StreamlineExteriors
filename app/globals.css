@@ -227,6 +227,10 @@
     overflow-x: hidden;
     max-width: 100vw;
   }
+  /* Pinned scroll scenes need the page itself to scroll, not the body */
+  body:has(.build-sequence) {
+    overflow-x: clip;
+  }
 }
 
 /* ── Mobile readability: outline headings become solid white on small screens ── */
