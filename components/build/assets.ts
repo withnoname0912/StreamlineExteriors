@@ -1,13 +1,16 @@
+/** Browsers keep pictures for a day. Raise this number whenever one of them changes, so nobody sees a mix of old and new. */
+const VERSION = "?v=2"
+
 /** Every picture the scene draws with. Kept apart from three.js so the downloads can start before that code has arrived. */
 export const PICTURES = {
-  lake: "/images/build/kalamalka-lake.webp",
-  plants: "/images/build/plants.webp",
-  meadow: "/images/build/meadow.webp",
-  meadowRelief: "/images/build/meadow-relief.webp",
-  gravel: "/images/build/gravel.webp",
-  gravelRelief: "/images/build/gravel-relief.webp",
-  lawn: "/images/build/lawn.webp",
-  bark: "/images/build/bark.webp",
+  lake: `/images/build/kalamalka-lake.webp${VERSION}`,
+  plants: `/images/build/plants.webp${VERSION}`,
+  meadow: `/images/build/meadow.webp${VERSION}`,
+  meadowRelief: `/images/build/meadow-relief.webp${VERSION}`,
+  gravel: `/images/build/gravel.webp${VERSION}`,
+  gravelRelief: `/images/build/gravel-relief.webp${VERSION}`,
+  lawn: `/images/build/lawn.webp${VERSION}`,
+  bark: `/images/build/bark.webp${VERSION}`,
 }
 /**
  * The opening picture shown while the scene loads: the empty foundation, drawn by the scene itself at these proportions.
@@ -15,8 +18,8 @@ export const PICTURES = {
  * landscape or the opening camera, both pictures need to be taken again.
  */
 export const FIRST_PICTURE = {
-  wide: { src: "/images/build/first-wide.webp", aspect: 1.7, middle: 0.41 },
-  tall: { src: "/images/build/first-tall.webp", aspect: 0.56, middle: 0.33 },
+  wide: { src: `/images/build/first-wide.webp${VERSION}`, aspect: 1.7, middle: 0.41 },
+  tall: { src: `/images/build/first-tall.webp${VERSION}`, aspect: 0.56, middle: 0.33 },
 }
 export const ROCKS = "/models/rocks/rocks.gltf"
 
