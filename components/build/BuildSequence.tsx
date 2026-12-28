@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import Link from "next/link"
-import { startDownloads } from "./assets"
+import { FIRST_PICTURE, startDownloads } from "./assets"
 import type { HouseScene } from "./houseScene"
 import { END, GUTTERS_DONE, INTRO_START, SCROLL_START, STEPS } from "./steps"
 
@@ -44,6 +44,8 @@ export default function BuildSequence() {
     /** The first picture goes straight to its place instead of gliding there. */
     let first = true
     let cancelled = false
+    /** The build waits until the 3D version has fully replaced the opening picture. */
+    let startAt = 0
     const goal = () => {
       const { top, height } = section.getBoundingClientRect()
       const done = Math.min(1, Math.max(0, -top / (height - window.innerHeight)))
@@ -63,6 +65,12 @@ export default function BuildSequence() {
         const inView = section.getBoundingClientRect().top < window.innerHeight * 0.4
         if (!house || !inView) {
           before = 0
+          return
+        }
+        if (now < startAt) {
+          house.render(shown)
+          before = 0
+          request()
           return
         }
         // Scrolling early hurries the frame along instead of skipping it
@@ -97,6 +105,7 @@ export default function BuildSequence() {
         await scene.prepare()
         if (cancelled) return scene.dispose()
         house = scene
+        startAt = performance.now() + 300
         setStatus("ready")
         resize()
       })
@@ -133,9 +142,9 @@ export default function BuildSequence() {
       <div className="sticky top-0 h-svh overflow-hidden">
         {/* The first picture of the build, already drawn: on screen at once, until the 3D version takes over in the same spot */}
         <picture>
-          <source media="(min-aspect-ratio: 1/1)" srcSet="/images/build/first-wide.webp" />
+          <source media="(min-aspect-ratio: 1/1)" srcSet={FIRST_PICTURE.wide.src} />
           <img
-            src="/images/build/first-tall.webp"
+            src={FIRST_PICTURE.tall.src}
             alt=""
             fetchPriority="high"
             className="absolute inset-0 h-full w-full object-cover object-[50%_33%] [@media(min-aspect-ratio:1/1)]:object-[50%_41%]"
@@ -144,7 +153,7 @@ export default function BuildSequence() {
         <canvas
           ref={canvasRef}
           aria-hidden
-          className={`absolute inset-0 h-full w-full transition-opacity duration-700 ${status === "ready" ? "opacity-100" : "opacity-0"}`}
+          className={`absolute inset-0 h-full w-full transition-opacity duration-200 ${status === "ready" ? "opacity-100" : "opacity-0"}`}
         />
         {/* The same height on every step, so it never moves */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[42%] bg-gradient-to-t from-black from-62% to-transparent lg:h-[31%] lg:from-55%" />

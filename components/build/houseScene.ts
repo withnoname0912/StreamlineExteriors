@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { END, INTRO_START, SCROLL_START } from "./steps"
 import { createLakeView } from "./lakeView"
 import { createLandscape, type LandscapeParts } from "./landscape"
+import { FIRST_PICTURE } from "./assets"
 import { FACES, PATHS, POST, POST_FACES, ROOFS, slopeAt, type Face, type Rect, type Roof } from "./housePlan"
 
 /** Direction a piece grows in: "in" moves without growing, "front" and "back" run along z. */
@@ -602,7 +603,7 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
   const WHITE: Look = { color: 0xe2e2df, rough: 0.66 }
   const EXPOSURE = 0.178
   // Fibre cement boards: pressed cedar grain, and the shadow each board drops on the one below
-  const lapBoard = makeBoard({ tall: 128, hidden: 0.124, shadow: 0.13, streaks: 260, strength: 0.05 })
+  const lapBoard = makeBoard({ tall: 128, hidden: 0.124, shadow: 0.17, streaks: 260, strength: 0.05 })
   const LAP: Look = { ...WHITE, color: 0xe6e5e1, map: lapBoard.color, relief: lapBoard.relief, depth: 0.9, repeat: [2.4, EXPOSURE + 0.025] }
   addPieces(trims(lap, 0.1, 0.03), WHITE, 5.0, 5.22, { distance: 0.4, overlap: 0.5 })
   addPieces(all(lap, (f) => {
@@ -902,6 +903,9 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
   let reach = 1
   /** Phones step further back when the whole house should fit. */
   let wholeHouse = 1
+  /** The lens for this screen, and the one that shows exactly what the opening picture shows. */
+  const lens = new THREE.Matrix4(), firstLens = new THREE.Matrix4()
+  let firstReach = 1
   /** Where the camera is on its path, and how fast it is moving along it. */
   let view = INTRO_START, pace = 0
 
@@ -921,7 +925,11 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
   }
   function placeCamera() {
     const [x, y, z, angle, away, height, whole] = track(view)
-    const scale = reach * THREE.MathUtils.lerp(1, wholeHouse, whole)
+    // Starts in the same spot as the opening picture and turns into the view for this screen while the frame goes up
+    const own = smooth(clamp((view - INTRO_START) / (SCROLL_START - INTRO_START)))
+    const scale = THREE.MathUtils.lerp(firstReach, reach * THREE.MathUtils.lerp(1, wholeHouse, whole), own)
+    camera.projectionMatrix.elements.forEach((_, i, all) => { all[i] = THREE.MathUtils.lerp(firstLens.elements[i], lens.elements[i], own) })
+    camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert()
     const distance = Math.exp(away) * scale
     target.set(x, y, z)
     camera.position.set(x + Math.sin(angle) * distance, Math.max(0.6, y + height * scale), z + Math.cos(angle) * distance)
@@ -929,9 +937,9 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
   }
 
   // Sharpness: phones are held close, so they need more pixels per point than large screens
-  const [SHARPEST, SOFTEST] = window.innerWidth > 1000 ? [Math.min(window.devicePixelRatio, 1.6), 1] : [Math.min(window.devicePixelRatio, 2.5), Math.min(window.devicePixelRatio, 1.75)]
-  let sharpness = SHARPEST, frames = 0, time = 0, paceBefore = 0, settled = false
-  /** A device that is too slow gets a step less. If that does not speed it up, something else sets the pace, such as a phone saving battery, and the sharpness comes back for good. */
+  const [SHARPEST, SOFTEST] = window.innerWidth > 1000 ? [Math.min(window.devicePixelRatio, 1.6), 1] : [Math.min(window.devicePixelRatio, 3), Math.min(window.devicePixelRatio, 1.75)]
+  let sharpness = SHARPEST, frames = 0, time = 0, paceBefore = 0, settled = false, still = 0
+  /** A device that is too slow gets less while things move. If even the lowest step does not speed it up, something else sets the pace, such as a phone saving battery, and the sharpness comes back for good. */
   function keepUp(seconds: number) {
     if (settled) return
     frames++
@@ -939,21 +947,20 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
     if (frames < 30) return
     const average = time / frames
     frames = time = 0
-    if (paceBefore && average > paceBefore * 0.9) {
-      sharpness = SHARPEST
-      settled = true
-    } else if (average > 0.024 && sharpness > SOFTEST) {
-      paceBefore = average
+    if (average <= 0.024) return
+    if (sharpness > SOFTEST) {
+      paceBefore ||= average
       sharpness = Math.max(SOFTEST, sharpness * 0.8)
-    } else {
-      paceBefore = 0
-      return
+    } else if (paceBefore) {
+      settled = true
+      if (average > paceBefore * 0.85) sharpness = SHARPEST
     }
-    renderer.setPixelRatio(sharpness)
   }
 
   const render = (progress: number, seconds?: number) => {
     if (seconds !== undefined) keepUp(seconds)
+    window.clearTimeout(still)
+    if (renderer.getPixelRatio() !== sharpness) renderer.setPixelRatio(sharpness)
     const p = clamp(progress, INTRO_START, END)
     updates.forEach((update) => update(p))
     if (seconds === undefined) {
@@ -962,6 +969,11 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
     } else follow(p, seconds)
     placeCamera()
     renderer.render(scene, camera)
+    // Nothing moves any more: a slower device then gets the picture in full sharpness after all
+    if (view === p && sharpness < SHARPEST) still = window.setTimeout(() => {
+      renderer.setPixelRatio(SHARPEST)
+      renderer.render(scene, camera)
+    }, 140)
     return view !== p
   }
   const prepare = async () => {
@@ -981,16 +993,28 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
     resize(width, height) {
       renderer.setPixelRatio(sharpness)
       renderer.setSize(width, height, false)
-      camera.aspect = width / height
-      const wide = camera.aspect > 1
-      reach = wide ? Math.max(1.06, 1.8 / camera.aspect) : Math.min(1.9, 0.86 / camera.aspect)
-      wholeHouse = wide ? 1 : 1.3
+      const wide = width >= height
+      const reachFor = (aspect: number) => (wide ? Math.max(1.06, 1.8 / aspect) : Math.min(1.9, 0.86 / aspect))
       // The text sits along the bottom, so the house moves up and stays clear of it
-      camera.setViewOffset(width, height, 0, height * (wide ? 0.09 : 0.17), width, height)
+      const lift = wide ? 0.09 : 0.17
+      wholeHouse = wide ? 1 : 1.3
+      // The part of the opening picture that this screen shows, cropped the way the page crops it
+      const { aspect, middle } = FIRST_PICTURE[wide ? "wide" : "tall"]
+      const w = Math.max(width, height * aspect), h = w / aspect
+      firstReach = reachFor(aspect) * wholeHouse
+      camera.aspect = aspect
+      camera.setViewOffset(w, h, (w - width) / 2, (h - height) * middle + h * lift, width, height)
       camera.updateProjectionMatrix()
+      firstLens.copy(camera.projectionMatrix)
+      camera.aspect = width / height
+      reach = reachFor(camera.aspect)
+      camera.setViewOffset(width, height, 0, height * lift, width, height)
+      camera.updateProjectionMatrix()
+      lens.copy(camera.projectionMatrix)
     },
     dispose() {
       gone = true
+      window.clearTimeout(still)
       scene.traverse((o) => {
         if (!(o instanceof THREE.Mesh)) return
         o.geometry.dispose()
@@ -1086,8 +1110,8 @@ function makeBoard({ tall, wide = 1024, hidden = 0, shadow = 0, streaks, strengt
     color.fillRect(0, from * tall, wide, (to - from) * tall)
   }
   if (shadow) {
-    band(0, hidden, 0.8, 0.8)
-    band(hidden, hidden + shadow * 0.35, 0.78, 0.3)
+    band(0, hidden, 0.66, 0.66)
+    band(hidden, hidden + shadow * 0.35, 0.66, 0.3)
     band(hidden + shadow * 0.35, hidden + shadow, 0.3, 0)
     // Lower edge of the board
     band(0.982, 1, 0, 0.18)
