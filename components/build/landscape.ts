@@ -8,7 +8,7 @@ import { PICTURES, ROCKS } from "./assets"
  */
 const isSmall = () => window.innerWidth * Math.min(window.devicePixelRatio, 2) < 1300
 
-export type LandscapeParts = { plants: THREE.Texture; meadow: THREE.Texture[]; lawn: THREE.Texture; bark: THREE.Texture; gravel: THREE.Texture[]; rocks: THREE.Mesh[] }
+export type LandscapeParts = { plants: THREE.Texture; meadow: THREE.Texture[]; lawn: THREE.Texture; bark: THREE.Texture; gravel: THREE.Texture; pebbles: THREE.Texture[]; stone: THREE.Texture; rocks: THREE.Mesh[] }
 
 /** Everything the landscape needs, or nothing when part of it cannot be loaded. */
 export async function loadLandscape(): Promise<LandscapeParts | null> {
@@ -23,14 +23,14 @@ export async function loadLandscape(): Promise<LandscapeParts | null> {
       }
       return [color, relief]
     }
-    const [plants, meadow, gravel, lawn, bark, model] = await Promise.all([
+    const [plants, meadow, pebbles, gravel, lawn, bark, stone, model] = await Promise.all([
       textures.loadAsync(PICTURES.plants),
-      ground(PICTURES.meadow, PICTURES.meadowRelief), ground(PICTURES.gravel, PICTURES.gravelRelief),
-      textures.loadAsync(PICTURES.lawn), textures.loadAsync(PICTURES.bark),
+      ground(PICTURES.meadow, PICTURES.meadowRelief), ground(PICTURES.pebbles, PICTURES.pebblesRelief),
+      textures.loadAsync(PICTURES.gravel),      textures.loadAsync(PICTURES.lawn), textures.loadAsync(PICTURES.bark), textures.loadAsync(PICTURES.stone),
       new GLTFLoader().loadAsync(ROCKS),
     ])
     plants.colorSpace = THREE.SRGBColorSpace
-    for (const t of [lawn, bark]) {
+    for (const t of [gravel, lawn, bark, stone]) {
       t.colorSpace = THREE.SRGBColorSpace
       t.wrapS = t.wrapT = THREE.RepeatWrapping
       t.anisotropy = 16
@@ -44,7 +44,7 @@ export async function loadLandscape(): Promise<LandscapeParts | null> {
       scene.updateMatrixWorld(true)
       scene.traverse((o) => { if (o instanceof THREE.Mesh) rocks.push(o) })
     }
-    return { plants, meadow, lawn, bark, gravel, rocks }
+    return { plants, meadow, lawn, bark, gravel, pebbles, stone, rocks }
   } catch {
     return null
   }
@@ -223,7 +223,7 @@ function makePines(places: number[][], twigs: THREE.Texture, bark: THREE.Texture
   return pines
 }
 
-export function createLandscape({ plants, meadow, lawn, bark, gravel, rocks }: LandscapeParts) {
+export function createLandscape({ plants, meadow, lawn, bark, gravel, pebbles, stone, rocks }: LandscapeParts) {
   const group = new THREE.Group()
   const dusk = { value: 0 }
   seed = 20240611
@@ -300,8 +300,8 @@ export function createLandscape({ plants, meadow, lawn, bark, gravel, rocks }: L
   const bedPlane = new THREE.PlaneGeometry(PLOT.size, PLOT.size).rotateX(-Math.PI / 2)
   bedPlane.setAttribute("uv1", bedPlane.attributes.uv.clone())
   const bedUv = bedPlane.attributes.uv
-  for (let i = 0; i < bedUv.count; i++) bedUv.setXY(i, bedUv.getX(i) * 15, bedUv.getY(i) * 15)
-  const bedMaterial = new THREE.MeshStandardMaterial({ map: gravel[0], normalMap: gravel[1], alphaMap: outline, transparent: true, depthWrite: false, color: 0xa39f99, roughness: 1, envMapIntensity: 0.6 })
+  for (let i = 0; i < bedUv.count; i++) bedUv.setXY(i, bedUv.getX(i) * PLOT.size / 1.5, bedUv.getY(i) * PLOT.size / 1.5)
+  const bedMaterial = new THREE.MeshStandardMaterial({ map: pebbles[0], normalMap: pebbles[1], alphaMap: outline, transparent: true, depthWrite: false, color: 0xd6d2ca, roughness: 1, envMapIntensity: 0.6 })
   add(bedPlane, bedMaterial, PLOT.x + PLOT.size / 2, LEVEL + 0.03, PLOT.z + PLOT.size / 2).renderOrder = -2
 
   // ── Lawn: the ground repeated in thin layers, each showing only the blades that reach its height ──
@@ -348,7 +348,7 @@ export function createLandscape({ plants, meadow, lawn, bark, gravel, rocks }: L
   group.add(lawnMesh)
 
   // ── Driveway: exposed aggregate ──
-  const paving = gravel[0].clone()
+  const paving = gravel.clone()
   paving.repeat.set(9, 53)
   const long = DRIVE.z1 - DRIVE.z0
   add(new THREE.BoxGeometry(DRIVE.x1 - DRIVE.x0, 0.16, long), new THREE.MeshStandardMaterial({ map: paving, color: 0xc9c4bc, roughness: 0.95, envMapIntensity: 0.6 }),
@@ -373,6 +373,39 @@ export function createLandscape({ plants, meadow, lawn, bark, gravel, rocks }: L
     // Turn around the middle of the rock, not around the corner of its scan
     places[which].push(dummy.matrix.clone().multiply(new THREE.Matrix4().makeTranslation(-s.middle.x, 0, -s.middle.z)).multiply(rocks[which].matrixWorld))
   }
+
+  // Loose crushed stone on top of the gravel, so it has real height and an uneven edge against the lawn
+  const chips: { m: THREE.Matrix4; c: THREE.Color }[] = []
+  const chipTones = [0xa1a298, 0xb5b5a9, 0x8b8e86, 0xc9c9bd, 0x727871, 0xb0936a].map((c) => new THREE.Color(c))
+  const dots = paint.getImageData(0, 0, 512, 512).data
+  const wantedChips = isSmall() ? 4500 : 9000
+  for (let i = 0; i < 90000 && chips.length < wantedChips; i++) {
+    const x = between(-11, 11), z = between(-7.6, 9.2)
+    if (x > HOUSE.x0 && x < HOUSE.x1 && z > HOUSE.z0 && z < HOUSE.z1 || x > DRIVE.x0 && x < DRIVE.x1 && z > DRIVE.z0) continue
+    const px = Math.floor(((x - PLOT.x) / PLOT.size) * 512), pz = Math.floor(((z - PLOT.z) / PLOT.size) * 512)
+    if (dots[(pz * 512 + px) * 4] < 130) continue
+    const s = 0.012 + Math.pow(random(), 2.2) * 0.026
+    dummy.position.set(x, LEVEL + 0.03 + s * 0.25, z)
+    dummy.rotation.set(random() * 6.3, random() * 6.3, random() * 6.3)
+    dummy.scale.set(s * between(0.8, 1.4), s * between(0.6, 0.9), s)
+    dummy.updateMatrix()
+    chips.push({ m: dummy.matrix.clone(), c: chipTones[Math.floor(Math.pow(random(), 1.4) * chipTones.length)].clone().multiplyScalar(between(0.85, 1.15)) })
+  }
+  const chip = new THREE.IcosahedronGeometry(1, 0), corner = chip.attributes.position
+  for (let i = 0; i < corner.count; i++) {
+    // The same corner moves the same way in every face that meets there
+    const k = 0.78 + 0.34 * Math.abs(Math.sin(corner.getX(i) * 12.3 + corner.getY(i) * 7.1 + corner.getZ(i) * 4.7))
+    corner.setXYZ(i, corner.getX(i) * k, corner.getY(i) * k, corner.getZ(i) * k)
+  }
+  chip.computeVertexNormals()
+  const chipMesh = new THREE.InstancedMesh(chip, new THREE.MeshStandardMaterial({ roughness: 1, envMapIntensity: 0.6 }), chips.length)
+  chips.forEach(({ m, c }, i) => {
+    chipMesh.setMatrixAt(i, m)
+    chipMesh.setColorAt(i, c)
+  })
+  chipMesh.receiveShadow = true
+  chipMesh.frustumCulled = false
+  group.add(chipMesh)
 
   // ── Plants ──
   type Plant = { x: number; z: number; y: number; wide: number; tall: number; cell: readonly number[]; shade: number; tint: number }
@@ -536,6 +569,6 @@ export function createLandscape({ plants, meadow, lawn, bark, gravel, rocks }: L
   return {
     group,
     setDusk: (t: number) => { dusk.value = t },
-    dispose: () => { for (const t of [plants, lawn, bark, paving, outline, ...meadow, ...gravel]) t.dispose() },
+    dispose: () => { for (const t of [plants, lawn, bark, paving, outline, gravel, stone, ...meadow, ...pebbles]) t.dispose() },
   }
 }

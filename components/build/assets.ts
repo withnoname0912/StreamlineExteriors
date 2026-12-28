@@ -1,5 +1,5 @@
 /** Browsers keep pictures for a day. Raise this number whenever one of them changes, so nobody sees a mix of old and new. */
-const VERSION = "?v=2"
+const VERSION = "?v=3"
 
 /** Every picture the scene draws with. Kept apart from three.js so the downloads can start before that code has arrived. */
 export const PICTURES = {
@@ -8,7 +8,9 @@ export const PICTURES = {
   meadow: `/images/build/meadow.webp${VERSION}`,
   meadowRelief: `/images/build/meadow-relief.webp${VERSION}`,
   gravel: `/images/build/gravel.webp${VERSION}`,
-  gravelRelief: `/images/build/gravel-relief.webp${VERSION}`,
+  pebbles: `/images/build/pebbles.webp${VERSION}`,
+  pebblesRelief: `/images/build/pebbles-relief.webp${VERSION}`,
+  stone: `/images/build/stone.webp${VERSION}`,
   lawn: `/images/build/lawn.webp${VERSION}`,
   bark: `/images/build/bark.webp${VERSION}`,
 }

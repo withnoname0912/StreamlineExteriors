@@ -32,6 +32,16 @@ export default function BuildSequence() {
   const [waiting, setWaiting] = useState(false)
   const [status, setStatus] = useState<"loading" | "ready" | "failed">("loading")
 
+  // A reload always plays the build from the start, instead of returning to where the page was left
+  useEffect(() => {
+    const before = history.scrollRestoration
+    history.scrollRestoration = "manual"
+    window.scrollTo({ top: 0, behavior: "instant" })
+    return () => {
+      history.scrollRestoration = before
+    }
+  }, [])
+
   useEffect(() => {
     const section = sectionRef.current!
     const canvas = canvasRef.current!

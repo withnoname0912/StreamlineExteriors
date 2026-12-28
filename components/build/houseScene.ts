@@ -664,11 +664,12 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
   rollOut({ ...around, from: 8.16, to: 8.38 }, { map: paperTexture, roughness: 0.8 }, 0x7b7f85, 0.006, 0.07)
   rollOut({ ...around, from: 8.36, to: 8.54 }, { map: meshTexture, alphaTest: 0.4, roughness: 0.4, metalness: 0.7 }, 0x8d9299, 0.016, 0.05)
   const BED = 0.03
-  const mortar = new THREE.Mesh(new THREE.BoxGeometry(POST.w + BED * 2, POST.h, POST.w + BED * 2).translate(0, POST.h / 2, 0), std({ color: 0x9d978c, rough: 1 }))
+  const rock = landscape?.stone ?? null
+  const mortar = new THREE.Mesh(new THREE.BoxGeometry(POST.w + BED * 2, POST.h, POST.w + BED * 2).translate(0, POST.h / 2, 0), std({ color: 0x8d8981, rough: 1 }))
   mortar.position.set(POST.x + POST.w / 2, 0.005, (POST.z0 + POST.z1) / 2)
   mortar.castShadow = mortar.receiveShadow = true
   house.add(mortar)
-  const stone = new THREE.Mesh(makeStones(POST_FACES.map((f) => ({ f, matrix: faceMatrix.get(f)!, span: span(f, BED, BED + 0.05) })), BED), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92 }))
+  const stone = new THREE.Mesh(makeStones(POST_FACES.map((f) => ({ f, matrix: faceMatrix.get(f)!, span: span(f, BED, BED + 0.05) })), BED), new THREE.MeshStandardMaterial({ vertexColors: true, map: rock, bumpMap: rock, bumpScale: 1.3, roughness: 0.95, envMapIntensity: 0.7 }))
   stone.castShadow = stone.receiveShadow = true
   stone.frustumCulled = false
   house.add(stone)
@@ -739,12 +740,13 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
       const n = boards.length
       for (const b of boards) b.delay /= Math.max(1, n - 1)
       const start = 9.28 + k * 0.03 + level * 0.2
-      addPieces(boards, { color: 0x222429, rough: 0.78 }, start, start + 0.42, { overlap: Math.min(1, 1.8 / n) })
+      addPieces(boards, { color: 0x3a3c41, rough: 0.8 }, start, start + 0.42, { overlap: Math.min(1, 1.8 / n) })
     })
   })
 
   // ── Gutters and downspouts: each gutter runs out in one piece from the street, then the water's way down is added ──
-  const metal = { color: 0x1b1c20, rough: 0.42, metal: 0.5 }
+  // Deep black, so they stand out from the charcoal fascia they hang on
+  const metal = { color: 0x030304, rough: 0.38 }
   const black = Object.assign(std(metal), { side: THREE.DoubleSide })
   const white = Object.assign(std(WHITE), { side: THREE.DoubleSide })
   const profile = new THREE.Shape(([[0, 0.14], [0, 0], [0.1, 0], [0.125, 0.05], [0.15, 0.08], [0.15, 0.14], [0.135, 0.14], [0.142, 0.13], [0.142, 0.084], [0.117, 0.054], [0.094, 0.008], [0.008, 0.008], [0.008, 0.14]] as const).map(([x, y]) => new THREE.Vector2(x, y)))
@@ -1310,27 +1312,41 @@ function makeMeshTexture() {
 /** Per vertex: resting place, middle of its stone, direction it comes from, and when it is set (0 to 1). */
 type StoneData = { rest: Float32Array; centre: Float32Array; away: Float32Array; order: Float32Array }
 
-/** Irregular flat stones that fit together around the post, merged into one shape. */
+/** Smooth random hills between -1 and 1, about one unit wide. */
+const hills = (x: number, y: number) => {
+  const i = Math.floor(x), j = Math.floor(y), u = ease(x - i), v = ease(y - j)
+  const at = (a: number, b: number) => noise(a * 57 + b * 131 + 7)
+  return ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v) * 2 - 1
+}
+
+/** Split field stones that fit together around the post, merged into one shape. Every stone has a chipped outline and an uneven face. */
 function makeStones(sides: { f: Face; matrix: THREE.Matrix4; span: { a: number; b: number } }[], bed: number) {
-  const tones = [0x7d7974, 0x9a8c78, 0x85796b, 0xa79c89, 0x686560, 0x8f6f52, 0x8e877d].map((c) => new THREE.Color(c))
+  // Mostly grey, some tan and a few rusty ones, measured from the finished house
+  const tones = [0xa6a69b, 0xb3b2a6, 0x97988f, 0xbdbcb0, 0x838681, 0xa6a69b, 0x716d63, 0x9d9a90, 0xb39c74, 0x92816d, 0x9a7350, 0xaaa695].map((c) => new THREE.Color(c))
+  const rust = new THREE.Color(0x9c7446)
   const parts: THREE.BufferGeometry[] = []
   const centre: number[] = [], away: number[] = [], order: number[] = []
   sides.forEach(({ f, matrix, span: { a, b } }, side) => {
-    const rows = 11, w = b - a, rowHeight = f.top / rows
-    const sites: THREE.Vector2[] = []
-    for (let row = 0; row < rows; row++) {
-      const n = noise(row * 3.3 + side * 7) > 0.45 ? 3 : 2
-      for (let i = 0; i < n; i++) sites.push(new THREE.Vector2(
-        a + (w * (i + 0.5 + (noise(row * 5 + i * 11 + side * 17) - 0.5) * 0.6)) / n,
-        rowHeight * (row + 0.5 + (noise(row * 13 + i * 7 + side * 29) - 0.5) * 0.85)))
+    const w = b - a, sites: { x: number; y: number; size: number }[] = []
+    // Courses of uneven height with one to three stones each, some much larger than their neighbours
+    for (let y = 0, row = 0; y < f.top; row++) {
+      const height = 0.17 + noise(row * 3.7 + side * 19) * 0.16
+      const n = 1 + Math.round(noise(row * 3.3 + side * 7) * 1.3 + 0.55)
+      for (let i = 0; i < n; i++) sites.push({
+        x: a + (w * (i + 0.5 + (noise(row * 5 + i * 11 + side * 17) - 0.5) * 0.7)) / n,
+        y: y + height * (0.5 + (noise(row * 13 + i * 7 + side * 29) - 0.5) * 0.9),
+        size: noise(row * 23 + i * 31 + side * 3) * 0.012,
+      })
+      y += height
     }
     const outward = new THREE.Vector3(0, 0, 1).transformDirection(matrix)
     sites.forEach((s, k) => {
+      const chance = (n: number) => noise(k * 9.7 + side * 41 + n * 3.1)
       // Everything closer to this point than to any other point
       let cell = [[a, 0.01], [b, 0.01], [b, f.top], [a, f.top]].map(([x, y]) => new THREE.Vector2(x, y))
       for (const o of sites) {
         if (o === s) continue
-        const nx = o.x - s.x, ny = o.y - s.y, limit = (o.lengthSq() - s.lengthSq()) / 2
+        const nx = o.x - s.x, ny = o.y - s.y, limit = (o.x * o.x + o.y * o.y - s.x * s.x - s.y * s.y + s.size - o.size) / 2
         const inside = (p: THREE.Vector2) => limit - (p.x * nx + p.y * ny)
         cell = cell.flatMap((p, i) => {
           const q = cell[(i + 1) % cell.length], dp = inside(p), dq = inside(q)
@@ -1340,19 +1356,60 @@ function makeStones(sides: { f: Face; matrix: THREE.Matrix4; span: { a: number; 
       }
       if (cell.length < 3) return
       const mid = cell.reduce((m, p) => m.add(p), new THREE.Vector2()).divideScalar(cell.length)
-      const joint = 0.024
-      const outline = cell.map((p) => p.clone().sub(mid).multiplyScalar(Math.max(0.6, 1 - joint / p.distanceTo(mid))).add(mid))
-      const thick = 0.02 + noise(k * 3 + side) * 0.022
-      const g = new THREE.ExtrudeGeometry(new THREE.Shape(outline), { depth: thick, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.01, bevelSegments: 2 })
+      // Knock the corners off, then chip the edges
+      const cut = cell.flatMap((p, i) => {
+        const q = cell[(i + 1) % cell.length], l = p.distanceTo(q), c = Math.min(0.3, 0.022 / Math.max(l, 0.001))
+        return [p.clone().lerp(q, c), p.clone().lerp(q, 1 - c)]
+      })
+      const outline = cut.flatMap((p, i) => {
+        const q = cut[(i + 1) % cut.length], n = Math.max(1, Math.round(p.distanceTo(q) / 0.022))
+        return Array.from({ length: n }, (_, j) => p.clone().lerp(q, j / n))
+      }).map((p) => {
+        const reach = p.distanceTo(mid)
+        const joint = 0.011 + hills(p.x * 28 + k * 5, p.y * 28 + side * 9) * 0.005 + hills(p.x * 70, p.y * 70 + k) * 0.0025
+        return p.sub(mid).multiplyScalar(Math.max(0.6, 1 - joint / Math.max(reach, 0.001))).add(mid)
+      })
+      const count = outline.length, thick = 0.028 + chance(1) * 0.026
+      const leanX = (chance(2) - 0.5) * 0.09, leanY = (chance(3) - 0.5) * 0.09
+      const face = (x: number, y: number) => thick + (x - mid.x) * leanX + (y - mid.y) * leanY
+        + hills(x * 11 + k * 3, y * 11 + side * 5) * 0.007 + hills(x * 30 + k, y * 30) * 0.0035 + hills(x * 75, y * 75 + k) * 0.0014
+      const turn = chance(4) * 6.28, cos = Math.cos(turn) / 0.42, sin = Math.sin(turn) / 0.42, du = chance(5), dv = chance(6)
+      // The picture of the rock is a mid grey, so the colours are lifted to come out as measured
+      const tone = tones[Math.floor(chance(7) * tones.length)].clone().multiplyScalar((0.9 + chance(8) * 0.2) * 1.62)
+      const stained = chance(9) > 0.55 ? 0.5 : 0.12
+      const position: number[] = [], uv: number[] = [], color: number[] = [], index: number[] = []
+      const point = (x: number, y: number, z: number, light: number) => {
+        position.push(x, y, z)
+        uv.push(x * cos - y * sin + du, x * sin + y * cos + dv)
+        const c = tone.clone().lerp(rust.clone().multiplyScalar(1.62), stained * ease(clamp(hills(x * 9 + k * 7, y * 9) * 1.4)))
+        c.multiplyScalar(light * (1 + hills(x * 16, y * 16 + k * 2) * 0.13))
+        color.push(c.r, c.g, c.b)
+      }
+      // From the mortar up the side, over a worn edge and across the face to the middle
+      const rings = [[0, -0.006, 0.3], [0, 0.55, 0.62], [0.006, 0.86, 0.9], [0.016, 1, 1], [0.3, 1, 1], [0.6, 1, 1], [0.82, 1, 1]]
+      rings.forEach(([inset, up, light], r) => outline.forEach((p) => {
+        const reach = p.distanceTo(mid)
+        const at = p.clone().lerp(mid, r < 4 ? Math.min(0.25, inset / Math.max(reach, 0.001)) : inset)
+        point(at.x, at.y, r ? face(at.x, at.y) * up : up, light)
+      }))
+      point(mid.x, mid.y, face(mid.x, mid.y), 1)
+      for (let r = 0; r < rings.length; r++) for (let i = 0; i < count; i++) {
+        const j = (i + 1) % count, p = r * count + i, q = r * count + j
+        if (r === rings.length - 1) index.push(p, q, rings.length * count)
+        else index.push(p, q, q + count, p, q + count, p + count)
+      }
+      const g = new THREE.BufferGeometry()
+      g.setAttribute("position", new THREE.Float32BufferAttribute(position, 3))
+      g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2))
+      g.setAttribute("color", new THREE.Float32BufferAttribute(color, 3))
+      g.setIndex(index)
+      g.computeVertexNormals()
       g.translate(0, 0, bed).applyMatrix4(matrix)
-      const count = g.attributes.position.count
-      const tone = tones[Math.floor(noise(k * 9 + side * 5) * tones.length)].clone().multiplyScalar(0.88 + noise(k * 21) * 0.24)
-      g.setAttribute("color", new THREE.Float32BufferAttribute(Array.from({ length: count }, () => tone.toArray()).flat(), 3))
       const c = new THREE.Vector3(mid.x, mid.y, bed).applyMatrix4(matrix)
-      for (let i = 0; i < count; i++) {
+      for (let i = 0; i < position.length / 3; i++) {
         centre.push(c.x, c.y, c.z)
         away.push(outward.x, 0, outward.z)
-        order.push(mid.y / f.top)
+        order.push(Math.min(1, mid.y / f.top))
       }
       parts.push(g)
     })
