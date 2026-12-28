@@ -4,6 +4,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { END, INTRO_START, SCROLL_START } from "./steps"
 import { createLakeView } from "./lakeView"
 import { createLandscape, type LandscapeParts } from "./landscape"
+import { REAL_STONES, STONE_PHOTO } from "./stones"
 import { FIRST_PICTURE } from "./assets"
 import { FACES, PATHS, POST, POST_FACES, ROOFS, slopeAt, type Face, type Rect, type Roof } from "./housePlan"
 
@@ -60,7 +61,23 @@ export type HouseScene = {
   dispose: () => void
 }
 
+/**
+ * three.js reads the shadow in 5 places per pixel, which turns grainy once the edges are wide. This looks at 4 places first and only
+ * where those disagree, along the edge of a shadow, at 7 more.
+ */
+const softenShadows = () => {
+  const five = /shadow = \(\s*texture\( shadowMap[^;]*vogelDiskSample[^;]*\* 0\.2;/
+  const chunk = THREE.ShaderChunk as Record<string, string>
+  chunk.shadowmap_pars_fragment = chunk.shadowmap_pars_fragment.replace(five, `shadow = 0.0;
+				for ( int i = 7; i < 11; i ++ ) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 11, phi ) * radius, shadowCoord.z ) );
+				if ( shadow > 0.001 && shadow < 3.999 ) {
+					for ( int i = 0; i < 7; i ++ ) shadow += texture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( i, 11, phi ) * radius, shadowCoord.z ) );
+					shadow /= 11.0;
+				} else shadow *= 0.25;`)
+}
+
 export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture | null, landscape: LandscapeParts | null): HouseScene {
+  softenShadows()
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true })
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = THREE.PCFShadowMap
@@ -79,7 +96,10 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
   sun.castShadow = true
   sun.shadow.mapSize.set(3072, 3072)
   sun.shadow.bias = -0.0005
-  sun.shadow.normalBias = 0.02
+  sun.shadow.normalBias = 0.03
+  // Soft edges, and some skylight inside the shade
+  sun.shadow.radius = 7
+  sun.shadow.intensity = 0.8
   Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 11, bottom: -11, near: 1, far: 50 })
   const fill = new THREE.DirectionalLight(0xbfcaff, 0.9)
   fill.position.set(14, 6, 3)
@@ -664,12 +684,12 @@ export function createHouseScene(canvas: HTMLCanvasElement, photo: THREE.Texture
   rollOut({ ...around, from: 8.16, to: 8.38 }, { map: paperTexture, roughness: 0.8 }, 0x7b7f85, 0.006, 0.07)
   rollOut({ ...around, from: 8.36, to: 8.54 }, { map: meshTexture, alphaTest: 0.4, roughness: 0.4, metalness: 0.7 }, 0x8d9299, 0.016, 0.05)
   const BED = 0.03
-  const rock = landscape?.stone ?? null
-  const mortar = new THREE.Mesh(new THREE.BoxGeometry(POST.w + BED * 2, POST.h, POST.w + BED * 2).translate(0, POST.h / 2, 0), std({ color: 0x8d8981, rough: 1 }))
+  const [rock, rockRelief] = landscape?.stone ?? [null, null]
+  const mortar = new THREE.Mesh(new THREE.BoxGeometry(POST.w + BED * 2, POST.h, POST.w + BED * 2).translate(0, POST.h / 2, 0), std({ color: 0x5f584e, rough: 1 }))
   mortar.position.set(POST.x + POST.w / 2, 0.005, (POST.z0 + POST.z1) / 2)
   mortar.castShadow = mortar.receiveShadow = true
   house.add(mortar)
-  const stone = new THREE.Mesh(makeStones(POST_FACES.map((f) => ({ f, matrix: faceMatrix.get(f)!, span: span(f, BED, BED + 0.05) })), BED), new THREE.MeshStandardMaterial({ vertexColors: true, map: rock, bumpMap: rock, bumpScale: 1.3, roughness: 0.95, envMapIntensity: 0.7 }))
+  const stone = new THREE.Mesh(makeStones(POST_FACES.map((f) => ({ f, matrix: faceMatrix.get(f)!, span: span(f, BED, BED + 0.05) })), BED, rock ? 1 : 0.55), new THREE.MeshStandardMaterial({ vertexColors: true, map: rock, bumpMap: rockRelief, bumpScale: 2, roughness: 0.95, envMapIntensity: 0.7 }))
   stone.castShadow = stone.receiveShadow = true
   stone.frustumCulled = false
   house.add(stone)
@@ -1319,23 +1339,56 @@ const hills = (x: number, y: number) => {
   return ((at(i, j) * (1 - u) + at(i + 1, j) * u) * (1 - v) + (at(i, j + 1) * (1 - u) + at(i + 1, j + 1) * u) * v) * 2 - 1
 }
 
-/** Split field stones that fit together around the post, merged into one shape. Every stone has a chipped outline and an uneven face. */
-function makeStones(sides: { f: Face; matrix: THREE.Matrix4; span: { a: number; b: number } }[], bed: number) {
-  // Mostly grey, some tan and a few rusty ones, measured from the finished house
-  const tones = [0xa6a69b, 0xb3b2a6, 0x97988f, 0xbdbcb0, 0x838681, 0xa6a69b, 0x716d63, 0x9d9a90, 0xb39c74, 0x92816d, 0x9a7350, 0xaaa695].map((c) => new THREE.Color(c))
-  const rust = new THREE.Color(0x9c7446)
+/** The middle of every photographed stone, and its outline around that middle in metres. */
+const SOURCES = REAL_STONES.map((shape) => {
+  const at = shape.map(([u, v]) => new THREE.Vector2(u * STONE_PHOTO.wide, v * STONE_PHOTO.tall))
+  const mid = at.reduce((m, p) => m.add(p), new THREE.Vector2()).divideScalar(at.length)
+  return { mid, outline: at.map((p) => p.clone().sub(mid).multiplyScalar(0.97)) }
+})
+/** How much an outline can grow before it leaves the photographed stone. */
+const room = (outline: THREE.Vector2[], source: THREE.Vector2[]) => {
+  let most = Infinity
+  for (const p of outline) for (let i = 0; i < source.length; i++) {
+    const a = source[i], b = source[(i + 1) % source.length]
+    const ex = b.x - a.x, ey = b.y - a.y, d = p.x * ey - p.y * ex
+    if (Math.abs(d) < 1e-9) continue
+    const t = (a.x * ey - a.y * ex) / d, along = (a.x * p.y - a.y * p.x) / d
+    if (t > 0 && along >= -0.001 && along <= 1.001) most = Math.min(most, t)
+  }
+  return most
+}
+
+/**
+ * Split sandstone, fitted tightly around the post and merged into one shape: square blocks up the corners that turn onto the next side,
+ * larger irregular pieces between them. Each piece shows the surface of one real stone from the photo.
+ */
+function makeStones(sides: { f: Face; matrix: THREE.Matrix4; span: { a: number; b: number } }[], bed: number, light: number) {
   const parts: THREE.BufferGeometry[] = []
   const centre: number[] = [], away: number[] = [], order: number[] = []
+  /** Blocks up one corner. Both sides of the corner use the same list, so the joints meet. */
+  const blocks = (corner: number, top: number) => {
+    const list: { y: number; wide: number; look: number }[] = []
+    for (let y = 0, i = 0; y < top; i++) {
+      const height = 0.25 + noise(i * 5.3 + corner * 17) * 0.17
+      list.push({ y: y + height / 2, wide: 0.085 + noise(i * 7.9 + corner * 23) * 0.03, look: Math.floor(noise(i * 11.3 + corner * 5) * SOURCES.length) })
+      y += height
+    }
+    return list
+  }
+  let recent: number[] = []
   sides.forEach(({ f, matrix, span: { a, b } }, side) => {
-    const w = b - a, sites: { x: number; y: number; size: number }[] = []
-    // Courses of uneven height with one to three stones each, some much larger than their neighbours
-    for (let y = 0, row = 0; y < f.top; row++) {
-      const height = 0.17 + noise(row * 3.7 + side * 19) * 0.16
-      const n = 1 + Math.round(noise(row * 3.3 + side * 7) * 1.3 + 0.55)
-      for (let i = 0; i < n; i++) sites.push({
-        x: a + (w * (i + 0.5 + (noise(row * 5 + i * 11 + side * 17) - 0.5) * 0.7)) / n,
-        y: y + height * (0.5 + (noise(row * 13 + i * 7 + side * 29) - 0.5) * 0.9),
-        size: noise(row * 23 + i * 31 + side * 3) * 0.012,
+    type Site = { x: number; y: number; size: number; look?: number }
+    const sites: Site[] = []
+    for (const [end, corner] of [[a, side === 2 ? 1 : side === 1 ? 0 : 2], [b, side === 0 ? 0 : side === 1 ? 1 : 3]] as const)
+      for (const c of blocks(corner, f.top)) sites.push({ x: end === a ? a + c.wide : b - c.wide, y: c.y, size: 0, look: c.look })
+    const from = a + 0.2, wide = b - a - 0.4
+    for (let y = -0.05, row = 0; y < f.top; row++) {
+      const pair = noise(row * 3.3 + side * 7) > 0.68
+      const height = pair ? 0.24 + noise(row * 3.7 + side * 19) * 0.08 : 0.31 + noise(row * 3.7 + side * 19) * 0.12
+      for (let i = 0; i < (pair ? 2 : 1); i++) sites.push({
+        x: from + wide * (pair ? 0.12 + i * 0.76 : 0.5) + (noise(row * 5 + i * 11 + side * 17) - 0.5) * 0.12,
+        y: y + height * (0.5 + (noise(row * 13 + i * 7 + side * 29) - 0.5) * 0.7),
+        size: pair ? 0 : 0.022,
       })
       y += height
     }
@@ -1356,43 +1409,58 @@ function makeStones(sides: { f: Face; matrix: THREE.Matrix4; span: { a: number; 
       }
       if (cell.length < 3) return
       const mid = cell.reduce((m, p) => m.add(p), new THREE.Vector2()).divideScalar(cell.length)
-      // Knock the corners off, then chip the edges
+      // Slightly worn corners and lightly chipped edges
       const cut = cell.flatMap((p, i) => {
-        const q = cell[(i + 1) % cell.length], l = p.distanceTo(q), c = Math.min(0.3, 0.022 / Math.max(l, 0.001))
+        const q = cell[(i + 1) % cell.length], c = Math.min(0.3, 0.011 / Math.max(p.distanceTo(q), 0.001))
         return [p.clone().lerp(q, c), p.clone().lerp(q, 1 - c)]
       })
       const outline = cut.flatMap((p, i) => {
-        const q = cut[(i + 1) % cut.length], n = Math.max(1, Math.round(p.distanceTo(q) / 0.022))
+        const q = cut[(i + 1) % cut.length], n = Math.max(1, Math.round(p.distanceTo(q) / 0.02))
         return Array.from({ length: n }, (_, j) => p.clone().lerp(q, j / n))
       }).map((p) => {
-        const reach = p.distanceTo(mid)
-        const joint = 0.011 + hills(p.x * 28 + k * 5, p.y * 28 + side * 9) * 0.005 + hills(p.x * 70, p.y * 70 + k) * 0.0025
-        return p.sub(mid).multiplyScalar(Math.max(0.6, 1 - joint / Math.max(reach, 0.001))).add(mid)
+        const joint = 0.0055 + hills(p.x * 26 + k * 5, p.y * 26 + side * 9) * 0.0032 + hills(p.x * 80, p.y * 80 + k) * 0.0014
+        return p.sub(mid).multiplyScalar(Math.max(0.6, 1 - joint / Math.max(p.length(), 0.001)))
       })
-      const count = outline.length, thick = 0.028 + chance(1) * 0.026
-      const leanX = (chance(2) - 0.5) * 0.09, leanY = (chance(3) - 0.5) * 0.09
-      const face = (x: number, y: number) => thick + (x - mid.x) * leanX + (y - mid.y) * leanY
-        + hills(x * 11 + k * 3, y * 11 + side * 5) * 0.007 + hills(x * 30 + k, y * 30) * 0.0035 + hills(x * 75, y * 75 + k) * 0.0014
-      const turn = chance(4) * 6.28, cos = Math.cos(turn) / 0.42, sin = Math.sin(turn) / 0.42, du = chance(5), dv = chance(6)
-      // The picture of the rock is a mid grey, so the colours are lifted to come out as measured
-      const tone = tones[Math.floor(chance(7) * tones.length)].clone().multiplyScalar((0.9 + chance(8) * 0.2) * 1.62)
-      const stained = chance(9) > 0.55 ? 0.5 : 0.12
+
+      // The real stone that covers this shape closest to its true size, but not one just used next to it
+      const corners = cut.map((p) => p.clone().sub(mid))
+      let best = { score: -Infinity, source: SOURCES[0], look: 0, turn: 0, flip: 1, scale: 1 }
+      SOURCES.forEach((source, look) => {
+        if (s.look !== undefined && look !== s.look) return
+        for (let q = 0; q < 16; q++) {
+          const turn = (q % 8) * (Math.PI / 4) + (chance(4) - 0.5) * 0.3, flip = q < 8 ? 1 : -1, cos = Math.cos(turn), sin = Math.sin(turn)
+          const scale = Math.min(1.1, room(corners.map((p) => new THREE.Vector2((p.x * cos - p.y * sin) * flip, p.x * sin + p.y * cos)), source.outline))
+          const score = Math.min(scale, 0.9) + noise(k * 3.7 + look * 13 + side * 31 + q) * 0.35 - (recent.includes(look) ? 0.6 : 0)
+          if (score > best.score) best = { score, source, look, turn, flip, scale }
+        }
+      })
+      recent = [best.look, ...recent].slice(0, 7)
+      const cos = Math.cos(best.turn) * best.scale, sin = Math.sin(best.turn) * best.scale
+
+      const count = outline.length, thick = 0.032 + chance(1) * 0.022
+      const leanX = (chance(2) - 0.5) * 0.08, leanY = (chance(3) - 0.5) * 0.08
+      // Where a flake split off, the face slopes down to one side
+      const split = chance(5) * 6.28, sx = Math.cos(split) * 0.3, sy = Math.sin(split) * 0.3
+      const face = (x: number, y: number) => Math.min(thick + x * leanX + y * leanY, thick + 0.014 + chance(6) * 0.012 - x * sx - y * sy)
+        + hills(x * 12 + k * 3, y * 12 + side * 5) * 0.005 + hills(x * 34 + k, y * 34) * 0.0028 + hills(x * 80, y * 80 + k) * 0.0012
+      const shade = (0.52 + chance(8) * 0.1) * light
       const position: number[] = [], uv: number[] = [], color: number[] = [], index: number[] = []
-      const point = (x: number, y: number, z: number, light: number) => {
-        position.push(x, y, z)
-        uv.push(x * cos - y * sin + du, x * sin + y * cos + dv)
-        const c = tone.clone().lerp(rust.clone().multiplyScalar(1.62), stained * ease(clamp(hills(x * 9 + k * 7, y * 9) * 1.4)))
-        c.multiplyScalar(light * (1 + hills(x * 16, y * 16 + k * 2) * 0.13))
-        color.push(c.r, c.g, c.b)
+      const point = (x: number, y: number, z: number, dark: number, u = x, v = y) => {
+        position.push(x + mid.x, y + mid.y, z)
+        uv.push((best.source.mid.x + (u * cos - v * sin) * best.flip) / STONE_PHOTO.wide, 1 - (best.source.mid.y + u * sin + v * cos) / STONE_PHOTO.tall)
+        color.push(shade * dark, shade * dark, shade * dark)
       }
       // From the mortar up the side, over a worn edge and across the face to the middle
-      const rings = [[0, -0.006, 0.3], [0, 0.55, 0.62], [0.006, 0.86, 0.9], [0.016, 1, 1], [0.3, 1, 1], [0.6, 1, 1], [0.82, 1, 1]]
-      rings.forEach(([inset, up, light], r) => outline.forEach((p) => {
-        const reach = p.distanceTo(mid)
-        const at = p.clone().lerp(mid, r < 4 ? Math.min(0.25, inset / Math.max(reach, 0.001)) : inset)
-        point(at.x, at.y, r ? face(at.x, at.y) * up : up, light)
+      const rings = [[0, -0.006, 0.35], [0, 0.72, 0.66], [0.004, 0.93, 0.93], [0.012, 1, 1], [0.25, 1, 1], [0.5, 1, 1], [0.75, 1, 1]]
+      rings.forEach(([inset, up, dark], r) => outline.forEach((p) => {
+        const reach = Math.max(p.length(), 0.001)
+        const k1 = 1 - (r < 4 ? Math.min(0.25, inset / reach) : inset), x = p.x * k1, y = p.y * k1
+        const z = r ? face(x, y) * up : up
+        // The sides carry the picture on, folded back from the edge
+        const fold = r < 2 ? Math.max(0.5, 1 - (thick - z) / reach) : k1
+        point(x, y, z, dark, p.x * fold, p.y * fold)
       }))
-      point(mid.x, mid.y, face(mid.x, mid.y), 1)
+      point(0, 0, face(0, 0), 1)
       for (let r = 0; r < rings.length; r++) for (let i = 0; i < count; i++) {
         const j = (i + 1) % count, p = r * count + i, q = r * count + j
         if (r === rings.length - 1) index.push(p, q, rings.length * count)

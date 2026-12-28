@@ -8,7 +8,7 @@ import { PICTURES, ROCKS } from "./assets"
  */
 const isSmall = () => window.innerWidth * Math.min(window.devicePixelRatio, 2) < 1300
 
-export type LandscapeParts = { plants: THREE.Texture; meadow: THREE.Texture[]; lawn: THREE.Texture; bark: THREE.Texture; gravel: THREE.Texture; pebbles: THREE.Texture[]; stone: THREE.Texture; rocks: THREE.Mesh[] }
+export type LandscapeParts = { plants: THREE.Texture; meadow: THREE.Texture[]; lawn: THREE.Texture; bark: THREE.Texture; gravel: THREE.Texture; pebbles: THREE.Texture[]; stone: THREE.Texture[]; rocks: THREE.Mesh[] }
 
 /** Everything the landscape needs, or nothing when part of it cannot be loaded. */
 export async function loadLandscape(): Promise<LandscapeParts | null> {
@@ -26,11 +26,11 @@ export async function loadLandscape(): Promise<LandscapeParts | null> {
     const [plants, meadow, pebbles, gravel, lawn, bark, stone, model] = await Promise.all([
       textures.loadAsync(PICTURES.plants),
       ground(PICTURES.meadow, PICTURES.meadowRelief), ground(PICTURES.pebbles, PICTURES.pebblesRelief),
-      textures.loadAsync(PICTURES.gravel),      textures.loadAsync(PICTURES.lawn), textures.loadAsync(PICTURES.bark), textures.loadAsync(PICTURES.stone),
+      textures.loadAsync(PICTURES.gravel),      textures.loadAsync(PICTURES.lawn), textures.loadAsync(PICTURES.bark), ground(PICTURES.stone, PICTURES.stoneRelief),
       new GLTFLoader().loadAsync(ROCKS),
     ])
     plants.colorSpace = THREE.SRGBColorSpace
-    for (const t of [gravel, lawn, bark, stone]) {
+    for (const t of [gravel, lawn, bark]) {
       t.colorSpace = THREE.SRGBColorSpace
       t.wrapS = t.wrapT = THREE.RepeatWrapping
       t.anisotropy = 16
@@ -569,6 +569,6 @@ export function createLandscape({ plants, meadow, lawn, bark, gravel, pebbles, s
   return {
     group,
     setDusk: (t: number) => { dusk.value = t },
-    dispose: () => { for (const t of [plants, lawn, bark, paving, outline, gravel, stone, ...meadow, ...pebbles]) t.dispose() },
+    dispose: () => { for (const t of [plants, lawn, bark, paving, outline, gravel, ...stone, ...meadow, ...pebbles]) t.dispose() },
   }
 }
