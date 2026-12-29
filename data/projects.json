@@ -376,5 +376,19 @@
     "year": 2026,
     "featured": false,
     "id": "step-face-gutters"
+  },
+  {
+    "title": "Edgewater on Main in Sicamous ",
+    "location": "",
+    "city": "",
+    "category": "commercial",
+    "image": "/images/projects/uploads/edgewater-on-main-in-sicamous-83d501e9.jpg",
+    "imageX": 42,
+    "imageY": 35,
+    "material": "James Hardie fibre-cement panels with light trim reveal trims",
+    "type": "New mixed use apartment ",
+    "year": 2026,
+    "featured": false,
+    "id": "edgewater-on-main-in-sicamous"
   }
 ]
