@@ -1,10 +1,17 @@
 import Image from "next/image"
 import FadeIn from "@/components/ui/FadeIn"
 
-type Photo = { src: string; label: string; caption?: string }
+type Photo = { src: string; label: string; caption?: string; position?: string }
 
-export default function PhotoShowcase({ photos }: { photos: [Photo, Photo, Photo] }) {
+type Props = {
+  photos: [Photo, Photo, Photo]
+  /** "stacked" puts the two smaller photos on top of each other, "columns" sets all three side by side (60/20/20). */
+  layout?: "stacked" | "columns"
+}
+
+export default function PhotoShowcase({ photos, layout = "stacked" }: Props) {
   const [main, b, c] = photos
+  const columns = layout === "columns"
 
   return (
     <FadeIn>
@@ -28,15 +35,17 @@ export default function PhotoShowcase({ photos }: { photos: [Photo, Photo, Photo
             </div>
           </div>
 
-          {/* ── Right column: 2 stacked photos ── */}
-          <div className="hidden lg:grid grid-rows-2 gap-px bg-white/[0.04] h-full">
+          {/* ── Right side: the two smaller photos ── */}
+          <div className={`hidden lg:grid ${columns ? "grid-cols-2" : "grid-rows-2"} gap-px bg-white/[0.04] h-full`}>
             {[b, c].map((photo, i) => (
               <div key={photo.src} className="on-dark group relative overflow-hidden">
                 <Image
                   src={photo.src}
                   alt={photo.label}
+                  style={{ objectPosition: photo.position }}
                   fill
-                  sizes="(min-width: 1024px) 40vw, 1px"
+                  // A tall column is filled by the photo's height, so the photo is wider than the column.
+                  sizes={columns ? "(min-width: 1024px) max(20vw, 70vh, 480px), 1px" : "(min-width: 1024px) 40vw, 1px"}
                   className="object-cover transition-transform duration-[900ms] ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/22 via-transparent to-transparent" />

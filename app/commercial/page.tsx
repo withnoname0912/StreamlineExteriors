@@ -244,10 +244,10 @@ export default function CommercialMultifamilyPage() {
         </div>
       </section>
 
-      <PhotoShowcase photos={[
+      <PhotoShowcase layout="columns" photos={[
         { src: "/images/projects/real-multifamily.jpg", label: "Multifamily", caption: "Apartment complex · Vernon, BC" },
-        { src: "/images/Commercial Exteriors/Streamline-Exteriors-Fairfield-Hotel-Exterior-Finished.jpg", label: "Commercial · Hotel", caption: "Fairfield by Marriott · Salmon Arm, BC" },
-        { src: "/images/projects/siding-metal-3.jpg", label: "Mixed Cladding · Low-Rise" },
+        { src: "/images/projects/uploads/keystone-1000-252af749.jpg", label: "Multifamily · Mackenzie Village, the Selkirks" },
+        { src: "/images/projects/multifamily-kelowna.jpg", label: "Vernon College Housing · Vernon, BC", position: "31% center" },
       ]} />
 
       <DualVideoShowcase
